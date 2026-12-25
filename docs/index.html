@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://telegram.org; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#120c20">
+<title>Flipwreck</title>
+<meta name="description" content="Race, flip and wreck. An offline stunt racing game.">
+<meta property="og:title" content="Flipwreck"><meta property="og:description" content="Race, flip and wreck."><meta property="og:image" content="assets/icon-512.png">
+<link rel="icon" href="assets/icon-192.png"><link rel="apple-touch-icon" href="assets/icon-192.png"><link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="css/app.css"><link rel="preload" href="fonts/russo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="js/ads.js">
+<link rel="modulepreload" href="js/audio.js">
+<link rel="modulepreload" href="js/car.js">
+<link rel="modulepreload" href="js/config.js">
+<link rel="modulepreload" href="js/data.js">
+<link rel="modulepreload" href="js/i18n.js">
+<link rel="modulepreload" href="js/main.js">
+<link rel="modulepreload" href="js/render.js">
+<link rel="modulepreload" href="js/rng.js">
+<link rel="modulepreload" href="js/sim.js">
+<link rel="modulepreload" href="js/store.js">
+<link rel="modulepreload" href="js/tg.js">
+<link rel="modulepreload" href="js/track.js">
+<link rel="modulepreload" href="js/ui.js">
+<script src="js/boot.js"></script>
+</head>
+<body>
+<div id="splash"><img src="assets/icon-192.png" alt=""><b>FLIPWRECK</b><p id="msg"></p></div>
+<main id="stage"><canvas id="cv"></canvas><div id="screen"></div><div id="sheets"></div><div id="toasts" aria-live="polite"></div></main>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

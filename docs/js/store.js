@@ -1,0 +1,45 @@
+// Player state: limits, validation, saving, cloud copy.
+import { CARS, WEAPONS, WHEELS, UPGRADES, TRACKS, MODES, BOSSES } from './data.js';
+import { rng } from './rng.js';
+export const SAVE_V = 1;
+const num = (v, d, a, b) => { v = +v; return isFinite(v) ? Math.min(b, Math.max(a, Math.round(v))) : d; };
+const bool = (v, d) => typeof v === 'boolean' ? v : d;
+export const fresh = () => ({ v: SAVE_V, bolts: 1500, cores: 30, car: 'mudlark', cars: { mudlark: { gun: 0, engine: 0, nitro: 0, armor: 0 } }, weapon: 'rivet', weapons: ['rivet'], wheel: 'stock', wheels: ['stock'], boss: 0, wins: BOSSES[0].wins, records: {}, stats: { races: 0, wins: 0, flips: 0, kills: 0, earned: 0 }, events: [], day: '', streak: 0, crate: false, tasks: [], free: {}, set: { sfx: true, music: true, buzz: true, assist: true, lang: '' }, seen: {}, ad: { day: '', n: 0, grace: 0, breaks: 0, last: 0, reward: 0, since: 0 }, hold: 0, first: 0, at: 0 });
+// Everything read back is rebuilt field by field. Unknown or impossible values are dropped.
+export function sanitize(o) {
+  const s = fresh(); if (!o || typeof o !== 'object') return s; const M = 1e9;
+  s.bolts = num(o.bolts, s.bolts, 0, M); s.cores = num(o.cores, s.cores, 0, 1e7); s.boss = num(o.boss, 0, 0, 1500);
+  for (const c of CARS) { const q = o.cars && o.cars[c.id]; if (q && typeof q === 'object') { s.cars[c.id] = {}; for (const k in UPGRADES) s.cars[c.id][k] = num(q[k], 0, 0, UPGRADES[k].max); } }
+  if (typeof o.car === 'string' && Object.hasOwn(s.cars, o.car)) s.car = o.car;
+  const list = (v, all) => all.filter((x, i) => i === 0 || (Array.isArray(v) && v.includes(x.id))).map(x => x.id);
+  s.weapons = list(o.weapons, WEAPONS); s.wheels = list(o.wheels, WHEELS); if (s.weapons.includes(o.weapon)) s.weapon = o.weapon; if (s.wheels.includes(o.wheel)) s.wheel = o.wheel;
+  s.wins = num(o.wins, bossAt(s.boss).wins, 0, 6);
+  for (const t of TRACKS) { const r = o.records && o.records[t.id]; if (r) s.records[t.id] = num(r, 0, 1000, 6e5); }
+  for (const k in s.stats) s.stats[k] = num(o.stats && o.stats[k], 0, 0, M);
+  if (Array.isArray(o.events)) s.events = o.events.slice(0, 5).filter(e => e && TRACKS.some(t => t.id === e.track) && Object.hasOwn(MODES, e.mode)).map(e => ({ track: e.track, mode: e.mode, tier: num(e.tier, 1, 1, 3), seed: num(e.seed, 1, 0, 1e9) }));
+  s.day = /^\d{4}-\d\d-\d\d$/.test(o.day) ? o.day : ''; s.streak = num(o.streak, 0, 0, 9999); s.crate = bool(o.crate, false);
+  if (Array.isArray(o.tasks)) s.tasks = o.tasks.slice(0, 3).filter(t => t && Object.hasOwn(TASKS, t.k)).map(t => ({ k: t.k, n: num(t.n, 1, 1, 1e6), have: num(t.have, 0, 0, 1e6), got: bool(t.got, false) }));
+  for (const k of ['cores', 'bolts']) s.free[k] = num(o.free && o.free[k], 0, 0, 50);
+  for (const k of ['sfx', 'music', 'buzz', 'assist']) s.set[k] = bool(o.set && o.set[k], true); s.set.lang = /^[a-z]{2}$/.test(o.set?.lang) ? o.set.lang : '';
+  for (const k of ['turn', 'flip', 'shoot', 'boss', 'rotate', 'home']) if (o.seen && o.seen[k]) s.seen[k] = 1;
+  for (const k in s.ad) s.ad[k] = k === 'day' ? (/^\d{4}-\d\d-\d\d$/.test(o.ad?.day) ? o.ad.day : '') : num(o.ad && o.ad[k], 0, 0, 4e12);
+  s.hold = num(o.hold, 0, 0, 30); s.first = num(o.first, 0, 0, 4e12); s.at = num(o.at, 0, 0, 4e12); return s;
+}
+export const bossAt = n => BOSSES[n % BOSSES.length];
+export const TASKS = { flips: [20, 35, 50], kills: [6, 10, 15], wins: [1, 2, 3], races: [3, 4, 5], crates: [8, 12, 18] };
+export const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const dayNo = d => Math.round(Date.parse(d + 'T12:00:00Z') / 864e5);
+let key = 'fw1', cloud = null, ct = 0, onFull = null;
+export let S = fresh();
+export function load(id, cloudApi, full) { key = 'fw1' + (id ? '_' + id : ''); cloud = cloudApi; onFull = full; let ok = false; for (const k of [key, key + 'b']) { try { const o = JSON.parse(localStorage.getItem(k)); if (o && o.v) { S = sanitize(o); ok = true; break; } } catch { } } if (!ok) S = fresh(); if (!S.first) S.first = Date.now(); if (S.hold) { S.cores += S.hold; S.hold = 0; } roll(); save(); return S; }
+export function save() { S.at = Date.now(); const j = JSON.stringify(S); try { const old = localStorage.getItem(key); if (old) localStorage.setItem(key + 'b', old); localStorage.setItem(key, j); } catch { onFull && onFull(); } if (cloud && j.length < 4000) { clearTimeout(ct); ct = setTimeout(() => cloud.cloudSet(key, j), 1500); } }
+export async function pull() { if (!cloud) return false; const j = await cloud.cloudGet(key); if (!j) return false; try { const r = sanitize(JSON.parse(j)); if (r.stats.races > S.stats.races) { S = merge(r, S); roll(); save(); return true; } } catch { } return false; }
+// Totals never go backwards, unlocks are joined.
+export function merge(a, b) { const r = sanitize(a); for (const c in b.cars) { r.cars[c] = r.cars[c] || {}; for (const k in UPGRADES) r.cars[c][k] = Math.max(r.cars[c][k] || 0, b.cars[c][k] || 0); } r.weapons = [...new Set([...r.weapons, ...b.weapons])]; r.wheels = [...new Set([...r.wheels, ...b.wheels])]; for (const t in b.records) r.records[t] = Math.min(r.records[t] || 1e9, b.records[t]); for (const k in r.stats) r.stats[k] = Math.max(r.stats[k], b.stats[k]); if (b.boss > r.boss) { r.boss = b.boss; r.wins = b.wins; } r.set = b.set; return sanitize(r); }
+export function wipe() { clearTimeout(ct); try { localStorage.removeItem(key); localStorage.removeItem(key + 'b'); } catch { } cloud && cloud.cloudDel(key); S = fresh(); S.first = Date.now(); roll(); newEvents(); }
+export function roll() { const t = today(); if (S.day !== t) { const gap = S.day ? dayNo(t) - dayNo(S.day) : 1; S.streak = gap === 1 ? S.streak + 1 : 1; S.day = t; S.crate = false; S.free = {}; const R = rng(dayNo(t) * 31 + S.stats.races), ks = Object.keys(TASKS).sort(() => R() - .5).slice(0, 3), lv = S.stats.races < 10 ? 0 : S.stats.races < 40 ? 1 : 2; S.tasks = ks.map(k => ({ k, n: TASKS[k][lv], have: 0, got: false })); } if (!S.events.length) newEvents(); }
+export function newEvents() { const R = rng((Date.now() ^ (S.stats.races * 7919)) >>> 0), pick = a => a[Math.floor(R() * a.length)], early = S.stats.races < 3, top = S.stats.races < 8 ? 2 : 3; const used = new Set(), ev = []; const sp = Object.keys(MODES).filter(m => m !== 'race');
+  for (let i = 0; i < 5; i++) { const tier = early ? 1 : i === 0 ? 1 : 1 + Math.floor(R() * top); let p = TRACKS.filter(t => !used.has(t.id) && (early ? t.tier === 1 : Math.abs(t.tier - tier) <= 1)); if (!p.length) p = TRACKS.filter(t => !used.has(t.id)); const t = pick(p); used.add(t.id); const mode = !early && (i === 2 || (i === 4 && R() < .6)) ? pick(sp) : 'race'; ev.push({ track: t.id, mode, tier, seed: Math.floor(R() * 1e9) }); } S.events = ev; }
+export const dailyReward = n => { const d = (n - 1) % 7; return d === 6 ? { bolts: 6000, cores: 40 } : d % 2 ? { bolts: 0, cores: 10 + d * 2 } : { bolts: 1200 + d * 500, cores: 0 }; };
+export const taskReward = t => ({ cores: 5 + TASKS[t.k].indexOf(t.n) * 3, bolts: 800 + Math.max(0, TASKS[t.k].indexOf(t.n)) * 600 });
+export function bump(k, n) { for (const t of S.tasks) if (t.k === k) t.have = Math.min(t.n, t.have + n); }
