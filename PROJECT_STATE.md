@@ -1,6 +1,6 @@
 # Project state (public-safe)
 
-**Version** 1.0.0, 25 December 2026. Not published yet.
+**Version** 1.0.1, 25 December 2026. Live: https://thobilobar.github.io/flipwreck/ - bot: https://t.me/FlipwreckGameBot
 
 ## Decisions
 - Name Flipwreck: quick web search found no racing game with it. No trademark search was done.
@@ -13,10 +13,10 @@
 - Results show the 8 racers of that race, not a world ranking.
 
 ## Public IDs to fill in (docs/js/config.js)
-bot username, AdsGram block IDs, Monetag zone, RichAds pubId and appId.
+AdsGram block IDs, Monetag zone, RichAds pubId and appId.
 
 ## Untested
 Real phones, real Telegram, live ads. RichAds does not document what its promise returns, so its adapter treats "resolved" as watched.
 
 ## Next
-Publish, phone test, then ads. Ideas: world leaderboard (Cloudflare Worker), picture share cards, more tracks.
+Phone test, then ads. Ideas: world leaderboard (Cloudflare Worker), picture share cards, more tracks.
