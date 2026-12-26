@@ -19,6 +19,7 @@ Any edit inside `docs` needs a build, or phones with a saved copy will ignore it
 | --- | --- |
 | `docs/js/data.js` | cars, weapons, tracks, bosses, prices |
 | `docs/js/track.js`, `car.js`, `sim.js` | road generator, physics, whole race. Pure code, tested with Node |
+| `partsOf()` in `data.js` | the one place where upgrades become mass, force, grip and strength |
 | `docs/js/cam.js` | race camera: zoom and position by speed |
 | `docs/js/render.js` | draws the race |
 | `docs/js/body.js`, `ink.js` | cars, wheels, parts, stripes and decals, drawn live so paint works |

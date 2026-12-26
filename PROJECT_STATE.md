@@ -1,6 +1,6 @@
 # Project state (public-safe)
 
-**Version** 1.1.0, 26 December 2026. Live: https://thobilobar.github.io/flipwreck/ - bot: https://t.me/FlipwreckGameBot
+**Version** 1.2.0, 26 December 2026. Live: https://thobilobar.github.io/flipwreck/ - bot: https://t.me/FlipwreckGameBot
 
 ## Decisions
 - Name Flipwreck: quick web search found no racing game with it. No trademark search was done.
@@ -11,6 +11,14 @@
 - Saves are plain JSON, validated field by field, with a backup copy and a Telegram cloud copy. Not encrypted: there is nothing of value to protect.
 - Languages: en, ru, pt, es, id, hi. Machine-written; need a native speaker's look. Car, track, driver and boss names stay in English.
 - Results show the 8 racers of that race, not a world ranking.
+
+## 1.2.0: upgrades are physics
+- `partsOf()` in `data.js` is the only place where a garage choice becomes physics: mass, engine pull, red line, tyre grip, hull energy, air resistance, downforce, nitro flow and bottle size. `car.js` only knows forces. Speeds, climbing, wheelspin, boost fade and damage all follow from motion.
+- Damage is energy. Crashes use mass x speed squared; shells use their own mass and speed relative to the target; blasts are pressure waves that also throw cars and shatter timber.
+- Rivals use the same garage cars and steps. Drivers differ in skill, aim, when they lift off and when they spend nitro. There is no hidden speed bonus.
+- Seen in the reference clips and added: rings and wall pockets ridden on speed alone, tunnels with a road on the roof, rock-face plunges, timber spans that collapse from post to post, solid shelf ends, a belt-fed gun, per-gun ammo, gun upgrades that belong to the gun, factory-filled bars with one price per step, guns that fire in the garage, a same-gun race, and the crew leaders' tow chain (a spring that snaps above a set force).
+- Clip measurements (one length = 130): starter 1450-1760, wedge exotic 1440-1620, heavy rig 980-1160 uphill and 2145 on nitro, six-wheeler 1350 up and 1550 down. Reference races took 89-148 s.
+- Saves from 1.0 and 1.1 open. Gun steps move to the equipped gun, steps a car no longer has are refunded, track times and dare links restart.
 
 ## 1.1.0: driving rebuilt from measurements
 - Four gameplay recordings were tracked frame by frame. Units: one car length = 130. Targets live in `tests/feel.mjs`: gravity 590, cruise 1400-1660, nitro 2600, one turn .8-1 s, boost fades 1050 per second, car sits at 19% of the screen at speed and takes 8.8% of its width.
