@@ -1,7 +1,7 @@
 // The whole race as a simulation. Pure: no DOM. Renderer and sound read `events`.
 import { rng, clamp, wrapPi } from './rng.js';
-import { makeCar, stepCar, predict, topSpeed, G } from './car.js';
-import { carById, weaponById, partsOf, WEAPONS, MISSILE, PIERCE, CARS, MODES, RIVALS, SLOT } from './data.js';
+import { makeCar, stepCar, rollBody, predict, topSpeed, G } from './car.js';
+import { carById, weaponById, partsOf, WEAPONS, MISSILE, PIERCE, CARS, MODES, RIVALS, SLOT, SURFACE } from './data.js';
 export const DT = 1 / 120;
 export const carStats = (carId, up, wheel, parts) => { const s = partsOf(carId, up, wheel, parts); s.vmax = topSpeed(s); return s; };
 // Firepower: a bigger charge gives a slightly heavier shell a higher speed; the energy on target follows.
@@ -9,7 +9,7 @@ export const gunOf = (id, lvl = 0) => { const w = weaponById(id); return { ...w,
 export function createRace(o) { // {track, mode, tier, seed, player:{car,up,wheel,weapon,items,name}, boss, assist}
   const R = rng(o.seed || 1), t = o.track, mode = MODES[o.mode] || MODES.race;
   const ps = carStats(o.player.car, o.player.up, o.player.wheel, o.player.parts); t.reset && t.reset();
-  const S = { t, time: 0, clock: 0, phase: 'grid', cars: [], shots: [], events: [], crates: t.crates.map(c => ({ ...c, on: true })), hazards: t.hazards.map(h => ({ ...h, on: true })), player: null, cash: 0, kills: 0, done: false, mode: o.mode, tier: o.tier, order: [], target: null, lock: 0, missiles: o.player.items?.missiles && !mode.bare ? 5 : 0, wrecks: 0, slot: null, slots: [], bare: !!mode.bare, broke: t.decks.filter(d => d.tiles), timber: t.decks.filter(d => d.k === 'wood' && d.tiles), hook: null };
+  const S = { t, time: 0, clock: 0, phase: 'grid', cars: [], shots: [], events: [], crates: t.crates.map(c => ({ ...c, on: true })), hazards: t.hazards.map(h => ({ ...h, on: true })), player: null, cash: 0, kills: 0, done: false, mode: o.mode, tier: o.tier, order: [], target: null, lock: 0, missiles: o.player.items?.missiles && !mode.bare ? 5 : 0, wrecks: 0, slot: null, slots: [], bare: !!mode.bare, broke: t.decks.filter(d => d.tiles), loose: [], slicks: [], timber: t.decks.filter(d => d.k === 'wood' && d.tiles), hook: null };
   const ev = (type, car, v) => S.events.push({ type, car, v, x: car ? car.x : 0, y: car ? car.y : 0 });
   const names = RIVALS.slice(); for (let i = names.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [names[i], names[j]] = [names[j], names[i]]; }
   // Rivals drive real cars from the same garage. Which car, and how many upgrade steps, is picked so that its
@@ -20,8 +20,8 @@ export function createRace(o) { // {track, mode, tier, seed, player:{car,up,whee
   for (let i = 0; i < 8; i++) {
     const me = i === 7, boss = !me && o.boss && i === 0; let car, st;
     if (me) { car = makeCar(carById(o.player.car), { ...ps }); car.name = o.player.name; car.weapon = gunOf(mode.gun || o.player.weapon, o.player.gun); car.assist = o.assist ? 1 : .35; }
-    else { const want = aim + (boss ? 45 : -40 + 55 * (1 - i / 6)) + R() * 20; let id = boss ? o.boss.car : pool[Math.floor(R() * pool.length)]; st = tuned(id, want); if (!boss && !mode.cars && st.vmax < want - 70) { id = pool[pool.length - 1]; st = tuned(id, want); }
-      if (boss) st.hull *= 1.5; else st.hull *= .9 + .08 * o.tier; car = makeCar(carById(id), st); car.easy = clamp(want / st.vmax, .75, 1); car.name = boss ? o.boss.id : names[i]; car.boss = boss; car.hook = boss && o.boss.hook ? { cd: 9 } : null; car.weapon = gunOf(mode.gun || (boss ? o.boss.weapon : WEAPONS[Math.floor(R() * Math.min(4, 1 + o.tier))].id), gl); car.soft = [0, .22, .34, .48][o.tier]; car.skill = clamp(.05 + .27 * o.tier + (boss ? .2 : 0) + R() * .15, 0, 1); car.ai = { t: 0, shoot: 5 + R() * 5, burst: 0, plan: false, nos: 6 + R() * 6 }; car.tint = Math.floor(R() * 3); }
+    else { const want = aim + (boss ? 45 : (o.tier < 2 ? -85 : -40) + 55 * (1 - i / 6)) + R() * 20; let id = boss ? o.boss.car : pool[Math.floor(R() * pool.length)]; st = tuned(id, want); if (!boss && !mode.cars && st.vmax < want - 70) { id = pool[pool.length - 1]; st = tuned(id, want); }
+      st.hull *= boss ? 3 : 1.9 + .12 * o.tier; /* raiders weld on plate */ car = makeCar(carById(id), st); car.easy = clamp(want / st.vmax, .75, 1); car.name = boss ? o.boss.id : names[i]; car.boss = boss; car.trick = boss ? { k: o.boss.trick || (o.boss.hook ? 'chain' : ''), cd: 8 } : null; car.weapon = gunOf(mode.gun || (boss ? o.boss.weapon : WEAPONS[Math.floor(R() * Math.min(4, 1 + o.tier))].id), gl); car.soft = [0, .4, .6, .8][o.tier] * (boss ? 1.3 : 1); car.skill = clamp(.05 + .27 * o.tier + (boss ? .2 : 0) + R() * .15, 0, 1); car.ai = { t: 0, shoot: boss ? 7 : 5 + R() * 5, burst: 0, plan: false, nos: 6 + R() * 6 }; car.tint = Math.floor(R() * 3); }
     car.me = me; car.i = i; car.x = (7 - i) * 250 - 1950; car.y = t.gy(car.x) - car.spec.h - car.spec.r - 2; car.hold = true; car.ammo = me ? Math.round(car.weapon.ammo * ps.ammo) : 1e9; car.cd = 0; car.px = car.x; car.py = car.y; car.rank = i + 1; car.nos = 0; car.n2o = me ? !!o.player.items?.n2o : !!mode.nitro; if (mode.nitro) car.n2o = true; S.cars.push(car); if (me) S.player = car;
   }
   if (o.player.items?.shield) S.player.life = 400; // the shield is extra life, drained like normal life
@@ -33,7 +33,7 @@ export function createRace(o) { // {track, mode, tier, seed, player:{car,up,whee
     for (const d of S.timber) if (x > d.x0 - 300 && x < d.x1 + 300) for (let i = 0; i < d.tiles.length; i++) { const p = d.tiles[i]; if (p.off || p.t) continue; const k = 1 / (1 + (Math.hypot((p.x0 + p.x1) / 2 - x, p.y - y) / 105) ** 2.4); if (q * k > 3.2e4) crack(d, i); } };
   // one broken plank takes the load off its neighbours, so the span between two posts goes one after another
   const crack = (d, i) => { const span = Math.floor((d.tiles[i].x0 - d.x0 - 700) / 900); d.tiles.forEach((p, j) => { if (!p.off && !p.t && Math.floor((p.x0 - d.x0 - 700) / 900) === span) { p.t = .001; p.at = .06 + Math.abs(j - i) * .045; } }); };
-  const respawn = c => { const p = t.pits.find(p => c.x > p.x0 - 60 && c.x < p.x1 + 40); let x = p ? p.out : c.x + 40; for (let i = 0; i < 60 && Math.abs(t.slope(x)) > .75; i++) x += 60; const a = t.slope(x); c.x = x; c.y = t.gy(x) - c.spec.h - c.spec.r - 60; c.a = c.pa = a; c.px = c.x; c.py = c.y; c.w = 0; c.vx = Math.cos(a) * 850; c.vy = Math.sin(a) * 850; c.stall = 0; c.life = 100; c.alive = true; c.inv = 2; c.tipT = c.roofT = c.stuckT = c.air = c.spin = 0; c.nos = .5; c.boostKind = 0; ev('spawn', c); };
+  const respawn = c => { const p = t.pits.find(p => c.x > p.x0 - 60 && c.x < p.x1 + 40); const sp = t.spires.find(q => c.x > q.x0 && c.x < q.x + 60); let x = p ? p.out : sp ? sp.out : c.x + 40; for (let i = 0; i < 60 && Math.abs(t.slope(x)) > .75; i++) x += 60; const a = t.slope(x); c.x = x; c.y = t.gy(x) - c.spec.h - c.spec.r - 60; c.a = c.pa = a; c.px = c.x; c.py = c.y; c.w = 0; c.vx = Math.cos(a) * 850; c.vy = Math.sin(a) * 850; c.stall = 0; c.life = 100; c.alive = true; c.inv = 2; c.tipT = c.roofT = c.stuckT = c.air = c.spin = 0; c.nos = .5; c.boostKind = 0; ev('spawn', c); };
   const findTarget = (c, range) => { let b = null, bd = 1e9; for (const q of S.cars) { if (q === c || !q.alive || q.finish || q.inv > 0) continue; if (!c.me && !q.me && R() < .5) continue; const dx = q.x - c.x, d = Math.hypot(dx, q.y - c.y) * (dx < 0 ? 1.7 : 1); if (d < range && d < bd) { bd = d; b = q; } } return b; };
   // Shots leave at muzzle speed on top of the shooter's own speed. The shooter feels the recoil.
   const fire = (c, tg) => {
@@ -52,30 +52,43 @@ export function createRace(o) { // {track, mode, tier, seed, player:{car,up,whee
     const zap = (q, k) => { hurt(q, w.zap * k * soft, s.by); if (q.alive) { q.stall = Math.max(q.stall, w.emp * k); ev('stall', q); } };
     if (w.zap) { zap(c, 1); let n = w.chain, from = c; for (const q of S.cars) if (n && q !== c && q !== s.by && q.alive && Math.hypot(q.x - from.x, q.y - from.y) < 560) { n--; zap(q, .55); S.events.push({ type: 'arc', x: from.x, y: from.y, x2: q.x, y2: q.y }); } }
   };
+  const pop = i => { const b = S.loose[i]; S.loose.splice(i, 1); ev('blast', S.player); const e = S.events[S.events.length - 1]; e.x = b.x; e.y = b.y; blast(b.x, b.y + 14, b.q, null, null); };
+  // loose barrels roll by themselves; oil and slag make a puddle where they land and spoil the grip there
+  const loose = dt => {
+    for (let i = S.loose.length - 1; i >= 0; i--) { const b = S.loose[i]; b.t -= dt; b.arm -= dt; const vy = b.vy; rollBody(b, t, dt); if (b.t < 0 || !isFinite(b.x)) { S.loose.splice(i, 1); continue; }
+      if (b.slick) { if (b.vy < vy - 20) { S.slicks.push({ x0: b.x - 170, x1: b.x + 190, y: b.y, t: 9 }); S.loose.splice(i, 1); } continue; }
+      if (b.arm < 0 && S.cars.some(c => c.alive && c.inv <= 0 && !c.finish && Math.hypot(c.x - b.x, c.y - b.y) < b.r + 44)) pop(i); }
+    for (let i = S.slicks.length - 1; i >= 0; i--) if ((S.slicks[i].t -= dt) < 0) S.slicks.splice(i, 1);
+  };
+  const road = SURFACE[t.env] || SURFACE.canyon;
   S.start = () => { S.phase = 'race'; for (const c of S.cars) { c.hold = false; if (!c.me) c.nos = .9 + R() * 1.2 + (6 - c.i) * .07; } if (o.player.items?.n2o) { S.player.nos = 4.2; S.player.boostKind = 1; } ev('go', S.player); };
   const ai = (c, dt) => {
     const b = c.ai; b.t -= dt; if (b.t > 0) return; b.t = .07; c.inBrake = false;
     if (c.ground) { c.inTurn = 0; b.plan = false; }
-    else { const p = predict(c, t); if (!b.plan) { b.plan = true; b.flip = p.t > 1.15 && R() < c.skill * .8 ? Math.min(3, Math.floor((p.t - .25) / (6.3 / c.st.turn + .08))) : 0; b.dir = R() < .75 ? 1 : -1; }
+    else { const p = predict(c, t); if (!b.plan) { b.plan = true; b.flip = p.t > 1.15 && R() < c.skill * .8 ? Math.min(1 + o.tier + (c.boss ? 2 : 0), Math.floor((p.t - .25) / (6.3 / c.st.turn + .08))) : 0; b.dir = R() < .75 ? 1 : -1; }
       if (b.flip && Math.abs(c.spin) < b.flip * 2 * Math.PI - 1.3 && p.t > .3) c.inTurn = b.dir; else { const e = wrapPi(p.a - c.a), k = e * 3.2 - c.w * .55; c.inTurn = Math.abs(k) < .5 ? 0 : clamp(k, -1, 1); } }
     // A driver, not a rubber band: well ahead he lifts off, far behind he spends nitro. The car does the rest.
-    const d = c.x - S.player.x; c.throttle = c.easy * clamp(1 - Math.max(0, d - 900) / [0, 7000, 18000, 30000][o.tier], .72, 1); b.nos -= .07; if (b.nos < 0 && c.ground && (d < -900 || c.boss && d < 600)) { b.nos = 7 + R() * 5 - o.tier; c.nos = Math.max(c.nos, .8 * c.st.nosT); c.boostKind = 0; }
+    const d = c.x - S.player.x; c.throttle = c.easy * clamp(1 - Math.max(0, d - [0, 200, 900, 900][o.tier]) / [0, 6000, 18000, 30000][o.tier], .72, 1); b.nos -= .07; if (b.nos < 0 && c.ground && (d < -[0, 2200, 900, 900][o.tier] || c.boss && d < 600)) { b.nos = 7 + R() * 5 - o.tier; c.nos = Math.max(c.nos, .8 * c.st.nosT); c.boostKind = 0; }
     b.shoot -= .07; if (b.burst > 0) b.burst -= .07; if (S.bare || S.time < 4 || !c.alive) return;
-    if (b.shoot < 0) { b.tg = findTarget(c, c.weapon.range); b.shoot = (b.tg ? 2.4 : .8) + R() * (6.5 - o.tier); b.burst = b.tg ? .35 + c.weapon.cd : 0; } // trigger held for a short burst
+    if (b.shoot < 0) { b.tg = findTarget(c, c.weapon.range); const hot = c.boss && b.tg && b.tg.me; b.shoot = hot ? (b.run = (b.run || 0) + 1) % 7 ? .62 + R() * .2 : 6 : (b.tg ? 2.4 : .8) + R() * (6.5 - o.tier); b.burst = b.tg ? .35 + c.weapon.cd : 0; } // a boss presses: six hits, then a breather // trigger held for a short burst
   };
-  // Tow chain (crew leaders): a steel spring between two cars. It drags both, and snaps when pulled too hard.
+  // Boss tricks. Each one is a thing in the world that anybody can run into.
   const chain = dt => {
-    const b = S.cars[0]; if (b.hook && !S.hook && b.alive && !b.finish && S.phase === 'race') { b.hook.cd -= dt; const p = S.player, d = Math.hypot(p.x - b.x, p.y - b.y); if (b.hook.cd < 0 && p.alive && !p.finish && p.inv <= 0 && d < 950 && d > 160) { b.hook.cd = 13; S.hook = { a: b, b: p, L: Math.max(150, d * .7), t: 5, F: 0, max: 2200 }; ev('hook', p); } }
+    const b = S.cars[0], p = S.player; if (b.trick && b.trick.k && b.alive && !b.finish && S.phase === 'race') { const q = b.trick; q.cd -= dt; const dx = p.x - b.x, d = Math.hypot(dx, p.y - b.y);
+      if (q.n > 0) { q.gap -= dt; if (q.gap < 0) { q.n--; q.gap = .5; const bx = b.x - 95 * Math.cos(b.a), by = b.y - 95 * Math.sin(b.a) - 12; if (q.k === 'barrels') S.loose.push({ x: bx, y: by, vx: b.vx * .55, vy: b.vy - 130, r: 27, a: 0, w: 0, t: 11, arm: .35, q: 2.3e5 }); else S.loose.push({ x: bx, y: by, vx: b.vx * .5, vy: b.vy - 60, r: 12, a: 0, w: 0, t: 4, arm: 9, slick: 1 }); ev('drop', b, q.k); } }
+      else if (q.cd < 0 && p.alive && !p.finish) { if (q.k === 'chain') { if (!S.hook && p.inv <= 0 && d < 950 && d > 160) { q.cd = 13; S.hook = { a: b, b: p, L: Math.max(150, d * .7), t: 5, F: 0, max: 2200 }; ev('hook', p); } } else if (dx < -140 && dx > -2600) { q.cd = q.k === 'barrels' ? 7 : 8.5; q.n = 3; q.gap = 0; } } }
     const h = S.hook; if (!h) return; h.t -= dt; const dx = h.b.x - h.a.x, dy = h.b.y - h.a.y, d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d, rate = (h.b.vx - h.a.vx) * ux + (h.b.vy - h.a.vy) * uy; h.F = d > h.L ? Math.max(0, (d - h.L) * 5 + rate * 1.1) : 0;
     if (h.F > h.max || h.t < 0 || !h.a.alive || !h.b.alive || h.b.finish) { ev(h.F > h.max ? 'snap' : 'unhook', h.b); S.hook = null; return; }
     h.b.vx -= ux * h.F / h.b.st.m * dt; h.b.vy -= uy * h.F / h.b.st.m * dt; h.a.vx += ux * h.F / h.a.st.m * dt; h.a.vy += uy * h.F / h.a.st.m * dt;
   };
   S.step = () => {
-    const dt = DT; S.clock += dt; chain(dt); if (S.phase === 'race') S.time += dt; else if (S.phase === 'done') S.late = (S.late || 0) + dt; /* the clock runs on for the cars behind you */ const pl = S.player;
+    const dt = DT; S.clock += dt; chain(dt); loose(dt); if (S.phase === 'race') S.time += dt; else if (S.phase === 'done') S.late = (S.late || 0) + dt; /* the clock runs on for the cars behind you */ const pl = S.player;
     for (const c of S.cars) {
       c.brk = c.me || c.x < pl.x - 150; // only the player and the cars behind bring planks down
       if (!c.alive) { c.px = c.x; c.py = c.y; c.pa = c.a; c.dead -= dt; if (c.dead <= 0) respawn(c); continue; }
       if (c.inv > 0) c.inv -= dt; if (c.cd > 0) c.cd -= dt;
+      c.mu = road.grip; if (c.ground) { if (road.soft && !c.hold) { const v = Math.abs(c.vx) || 1; c.vx -= c.vx / v * Math.min(v, road.soft * dt); } for (const q of S.slicks) if (c.x > q.x0 && c.x < q.x1 && Math.abs(c.y - q.y) < 90) { c.mu *= .18; if (!c.boss) { c.burn = Math.min(c.st.hull * .3, c.burn + 1.1e5 * dt); c.burnBy = S.cars[0]; } } }
+      for (const q of t.falls) if (c.x > q.x - q.w / 2 && c.x < q.x + q.w / 2 && c.y > q.y0 && c.y < q.y1) { c.vy += 1500 * dt; c.vx -= c.vx * .5 * dt; if (t.env === 'city') c.burn = Math.min(c.st.hull * .25, c.burn + 1.2e5 * dt); else c.burn = 0; if (!c.wet) { c.wet = 1; if (c.me) ev('wet', c); } } else if (c.wet && Math.abs(c.x - q.x) > q.w) c.wet = 0; // weight of the water presses down and puts fires out; city slag starts them
       if (c.burn > 0) { const q = Math.min(c.burn, dt * (2e4 + c.burn * .8)); c.burn -= q; hurt(c, q, c.burnBy, 'burn'); if (!c.alive) continue; } // slag cools as it eats
       if (!c.me && c.ai.burst > 0 && c.cd <= 0) { const tg = c.ai.tg; if (tg && tg.alive) { fire(c, tg); if (c.weapon.cd > .2) c.ai.burst = 0; } else c.ai.burst = 0; }
       if (S.phase === 'race' && !c.finish) { if (!c.me) ai(c, dt); if (mode.nitro && c.nos < .1) c.nos = .2; }
@@ -99,12 +112,13 @@ export function createRace(o) { // {track, mode, tier, seed, player:{car,up,whee
     // crates work like a slot machine: grab one, it keeps rolling, then it pays out
     if (pl.alive && !pl.finish) for (const k of S.crates) if (k.on && Math.abs(k.x - pl.x) < 92 && Math.abs(k.y - pl.y) < 92) { k.on = false; S.slots.push(SLOT[Math.floor(R() * SLOT.length)]); S.got = (S.got || 0) + 1; S.events.push({ type: 'crate', x: k.x, y: k.y, car: pl }); }
     if (!S.slot && S.slots.length) S.slot = { k: S.slots.shift(), t: 0, done: false };
-    if (S.slot) { const q = S.slot; q.t += dt * (S.slots.length ? 1.8 : 1); if (!q.done && q.t > 1.9) { q.done = true; if (q.k === 'missile' && S.bare || q.k === 'ammo' && S.bare) q.k = 'cash'; if (q.k === 'cash') S.cash += 150; else if (q.k === 'ammo') pl.ammo = Math.round(pl.ammo + pl.weapon.ammo * .4); else if (q.k === 'repair') pl.life = Math.max(pl.life, 100); else S.missiles += 2; ev('prize', pl, q.k); } if (q.t > 2.7) S.slot = null; }
+    if (S.slot) { const q = S.slot; q.t += dt * (S.slots.length ? 1.8 : 1); if (!q.done && q.t > 1.9) { q.done = true; if (q.k === 'missile' && S.bare || q.k === 'ammo' && S.bare) q.k = 'cash'; if (q.k === 'cash') S.cash += 150; else if (q.k === 'ammo') pl.ammo = Math.round(pl.ammo + pl.weapon.ammo * .3); else if (q.k === 'repair') pl.life = Math.max(pl.life, 100); else S.missiles += 2; ev('prize', pl, q.k); } if (q.t > 2.7) S.slot = null; }
     for (let i = S.shots.length - 1; i >= 0; i--) {
       const s = S.shots[i]; s.life -= dt; if (s.w.drop) { s.vy += G * dt; s.vx -= (s.vx - s.by.vx * .8) * 1.1 * dt; } s.px = s.x; s.py = s.y;
       if (s.hom && (!s.tg || !s.tg.alive)) s.tg = findTarget(s.by, 1900);
       if (s.tg && s.tg.alive && (s.hom || s.by.me && !s.w.drop)) { const q = s.tg, dx = q.x - s.x, dy = q.y - s.y, d = Math.hypot(dx, dy) || 1, k = Math.min(1, dt * (s.hom ? 8 : 6)), v = s.w.spd; s.vx += (q.vx + dx / d * v - s.vx) * k; s.vy += (q.vy + dy / d * v - s.vy) * k; }
       s.x += s.vx * dt; s.y += s.vy * dt; let gone = s.life <= 0;
+      if (!gone && s.by.me) for (let j = S.loose.length - 1; j >= 0; j--) { const b = S.loose[j]; if (!b.slick && Math.hypot(b.x - (s.x + s.px) / 2, b.y - (s.y + s.py) / 2) < b.r + 34) { pop(j); gone = true; break; } }
       if (!gone) for (const c of S.cars) { if (c === s.by || !c.alive || c.finish) continue; // swept test
         const ex = s.x - s.px, ey = s.y - s.py, l2 = ex * ex + ey * ey || 1, u = clamp(((c.x - s.px) * ex + (c.y - s.py) * ey) / l2, 0, 1); if (Math.hypot(s.px + ex * u - c.x, s.py + ey * u - c.y) < 50) { if (!s.by.me && !c.me && R() < .4) continue; s.x = clamp(s.x, c.x - 60, c.x + 60); s.y = clamp(s.y, c.y - 45, c.y + 30); hit(s, c); gone = true; break; } }
       if (gone) S.shots.splice(i, 1);

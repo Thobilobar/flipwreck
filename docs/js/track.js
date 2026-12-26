@@ -5,7 +5,7 @@ import { G } from './car.js';
 const D = Math.PI / 180, BIN = 200;
 export function buildTrack(def) {
   const R = rng(def.seed * 7919), rr = (a, b) => a + (b - a) * R(), chance = p => R() < p;
-  const g = [], caves = [], decks = [], crates = [], hazards = [], props = [], pits = [], ceil = [], signs = [], rocks = [], rings = [];
+  const g = [], caves = [], decks = [], crates = [], hazards = [], props = [], pits = [], ceil = [], signs = [], rocks = [], rings = [], spires = [], falls = [];
   let x = -2600, y = 0, a = 0, out = g;
   const put = () => out.push([x, y]);
   const line = (l, st = 90) => { const n = Math.max(1, Math.round(l / st)); for (let i = 0; i < n; i++) { x += Math.cos(a) * l / n; y += Math.sin(a) * l / n; put(); } };
@@ -33,6 +33,12 @@ export function buildTrack(def) {
       const shell = [...roof, [e[0] - 170, e[1] - 60], [e[0] - 150, e[1] - 95], [e[0] + 500, Math.min(e[1] - 150, top - 120)], [cx - 200, top - 40], [cx + 300, top + 30], [cx + L - 200, top + 190], [cx + L, top + 270], [cx + L + 20, top + 340], [cx + L - 60, low - 640], [cx + L - 420, low - 560], [cx + 460, low - 540], [fx + 420, low - 600], [fx + 250, fy + 420], [fx + 110, fy + 200], [fx + 18, fy + 30]];
       const back = [...roof.slice().reverse(), ...inner.slice().reverse(), [fx + 110, fy + 200], [fx + 250, fy + 420], [fx + 420, low - 600], [cx + 460, low - 540], [cx + L - 60, low - 640], [cx + L - 40, low + 30], ...g.slice(i0 + 1).filter(p => p[0] < cx + L - 60).reverse().map(p => [p[0], p[1] + 24])];
       rocks.push({ kind: 'pocket', inner, shell, back }); rings.push({ x: cx, y: cy, r: q, a0: 90, a1: end }); crate(cx, cy); crate(cx + 500, top - 60); caves.push({ x0: sx, x1: cx + L, open: true }); line(700); },
+    // A needle with near-vertical sides. It turns all of a car's speed upward: five seconds of air or more.
+    spire() { level(2600); line(700); const x0 = x, h = rr(110, 280), s = 81 * D; arc(-s, rr(640, 760)); line(h, 60); const tx = x, ty = y; arc(2 * s, 46); line(h, 60); arc(-s, rr(820, 980)); a = 0; line(rr(1500, 2100)); spires.push({ x0: x0 - 500, x: tx + 40, y: ty, out: tx + 1500 }); crate(tx + 90, ty - 420); crate(tx + 150, ty - 900); if (chance(.5)) crate(tx + 220, ty - 1450); },
+    // a climb broken by ledges; every ledge pops the car off the road
+    steps() { arc(-rr(20, 26) * D, 2000); const s = a, n = 3 + Math.floor(R() * 2); for (let i = 0; i < n; i++) { line(rr(520, 760)); if (chance(.4)) crate(x + 260, y - 190); a = 58 * D; line(rr(48, 72), 40); a = s; } line(500); arc(rr(30, 38) * D, 2600); line(rr(900, 1500)); level(3200); },
+    // a blunt tower under a great dome: ride the inside of the dome, or hit it
+    dome() { level(2600); arc(-57 * D, 1200); line(rr(420, 620)); const lx = x, ly = y; arc(-a, 70); a = 0; line(230); arc(60 * D, 70); line(rr(620, 820)); arc(-a, 1250); a = 0; const low = y; line(1900); const q = rr(900, 1040), cx = lx + 520, cy = ly - 260, a0 = 24, a1 = -148, inner = round(cx, cy, q, a0, a1, 7), sh = round(cx, cy, q + 210, a1 - 3, a0 + 2, 7); rocks.push({ kind: 'ring', wide: true, inner, shell: sh }); rings.push({ x: cx, y: cy, r: q, a0, a1 }); crate(lx + 150, ly - 420); crate(cx + 260, cy - 420); crate(cx + 500, cy + 60); },
     // a long fall down a rock face into a wide bend
     plunge() { line(200); arc(-7 * D, 2600); arc(27 * D, 900); if (chance(.7)) flight(2, 1500, .5, .4); arc(57 * D, 330); line(rr(900, 1500), 100); arc(-a + 4 * D, rr(850, 1150)); level(3000); line(900); },
     // long sweeping hills a car can hug at full speed (radius near v*v/G)
@@ -59,9 +65,13 @@ export function buildTrack(def) {
   // planks that hold a car for a moment, then fall into the pit
   const bridge = len => { level(1800); const lx = x, ly = y; const d = deck('break', () => { a = 0; const n = Math.round(len / 130); for (let i = 0; i <= n; i++) { out.push([lx - 20 + (len + 40) * i / n, ly + Math.sin(Math.PI * i / n) * 22]); } }); d.tiles = d.pts.slice(1).map((p, i) => ({ x0: d.pts[i][0], x1: p[0], y: (d.pts[i][1] + p[1]) / 2, t: 0, off: false, rot: true })); gap(len, 0); a = 0; y = ly; put(); };
   const bag = []; for (const k in def.mix) for (let i = 0; i < def.mix[k]; i++) bag.push(k);
-  let q = [], last = ''; const up = { wall: 1, ring: .4, peak: .3, mesa: .1 }, down = { drop: 1, plunge: 1.1, pocket: 1.1, kick: .5, bowl: .4, islands: 1, stack: .7 };
+  let q = [], last = ''; const up = { wall: 1, steps: .9, ring: .4, peak: .3, mesa: .1 }, down = { drop: 1, dome: .3, plunge: 1.1, pocket: 1.1, kick: .5, bowl: .4, islands: 1, stack: .7 };
   P.dash(); P[def.mix.roll ? 'roll' : 'flow'](); // every race opens on a stretch where the pack can fight
+  // the big set pieces of a road always get their place, spread along it; the rest is shuffled in between
+  const star = ['ring', 'spire', 'dome', 'pocket', 'plunge'].filter(k => def.mix[k]); for (let i = star.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [star[i], star[j]] = [star[j], star[i]]; }
+  for (const k of star) bag.splice(bag.indexOf(k), 1); const stars = star.length;
   while (x < def.len - 3200) {
+    if (star.length && x > def.len * (.1 + .78 * (stars - star.length) / stars)) { const b = bias(); let i = 0, best = -9; star.forEach((k, j) => { const s = ((down[k] || 0) - (up[k] || 0)) * b * 2 - j * .12; if (s > best) { best = s; i = j; } }); last = star.splice(i, 1)[0]; P[last](); arc(Math.max(-20, Math.min(20, rr(-6, 6) + bias() * 13)) * D, 4200); line(rr(300, 1100)); level(4200); continue; }
     if (!q.length) { q = bag.slice(); for (let i = q.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [q[i], q[j]] = [q[j], q[i]]; } }
     let i = 0, best = -9; const b = bias(); // climb when low, drop when high, avoid repeats
     q.slice(0, 6).forEach((k, j) => { const s = (down[k] || 0) * b * 2 - (up[k] || 0) * b * 2 - (k === last ? 1.5 : 0) - j * .12; if (s > best) { best = s; i = j; } });
@@ -70,9 +80,11 @@ export function buildTrack(def) {
     arc(s, 4200); line(rr(300, 1100)); level(4200);
     if (!pits.some(p => Math.abs(p.x1 - x) < 900) && chance(.22 + .1 * def.tier)) hazards.push({ x: x - 200, k: chance(.5) ? 'barrel' : 'planks' });
   }
+  // water, slag or sand pouring over the road
+  { let last = 6000; for (const h of hazards) if (h.x - last > 14000 && falls.length < 5) { falls.push({ x: h.x - 1500, w: rr(120, 230) }); last = h.x; } }
   line(1700); const finish = x; line(5200);
-  for (let px = -2000; px < finish + 3200; px += rr(620, 1700)) { if (Math.abs(px) < 520 || px < -900 || Math.abs(px - finish) < 520 || pits.some(p => px > p.x0 - 260 && px < p.x1 + 260) || caves.some(c => px > c.x0 - 200 && px < c.x1 + 200) || rings.some(c => Math.abs(px - c.x) < c.r + 700)) continue; props.push({ x: px, k: Math.floor(R() * 7), s: rr(.9, 1.7), f: chance(.5), back: chance(.8) }); }
-  return finishTrack({ id: def.id, env: def.env, len: finish, g, ceil, decks, caves, pits, crates: crates.filter(c => c.x < finish - 500), hazards, props, signs, rocks, rings });
+  for (let px = -2000; px < finish + 3200; px += rr(620, 1700)) { if (Math.abs(px) < 520 || px < -900 || Math.abs(px - finish) < 520 || spires.some(p => px > p.x0 - 200 && px < p.x + 1300) || pits.some(p => px > p.x0 - 260 && px < p.x1 + 260) || caves.some(c => px > c.x0 - 200 && px < c.x1 + 200) || rings.some(c => Math.abs(px - c.x) < c.r + 700)) continue; props.push({ x: px, k: Math.floor(R() * 7), s: rr(.9, 1.7), f: chance(.5), back: chance(.8) }); }
+  return finishTrack({ id: def.id, env: def.env, len: finish, g, ceil, decks, caves, pits, crates: crates.filter(c => c.x < finish - 500), hazards, props, signs, rocks, rings, spires, falls });
 }
 const at = (g, x) => { let lo = 0, hi = g.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (g[m][0] <= x) lo = m; else hi = m; } return lo; };
 const yAt = (g, x) => { const i = at(g, x), a = g[i], b = g[i + 1] || a, w = b[0] - a[0]; return w < .01 ? Math.min(a[1], b[1]) : a[1] + (b[1] - a[1]) * Math.max(0, Math.min(1, (x - a[0]) / w)); };
@@ -92,6 +104,6 @@ function finishTrack(t) {
   // highest road under a point: ground or deck
   t.floor = (x, y) => { let g = t.gy(x); for (const d of t.decks) if (x > d.x0 && x < d.x1) { const v = yAt(d.pts, x); if (v < g && v > y - 20) g = v; } return g; };
   t.reset = () => { for (const d of t.decks) if (d.tiles) for (const q of d.tiles) { q.t = 0; q.at = 0; q.off = false; } };
-  for (const h of t.hazards) h.y = t.gy(h.x); for (const q of t.signs) q.y = t.gy(q.x) + 8;
+  for (const h of t.hazards) h.y = t.gy(h.x); for (const q of t.signs) q.y = t.gy(q.x) + 8; t.falls = t.falls.filter(q => !t.rocks.some(o => q.x > o.x0 - 200 && q.x < o.x1 + 200) && !t.caves.some(c => q.x > c.x0 - 300 && q.x < c.x1 + 300) && !t.spires.some(o => Math.abs(q.x - o.x) < 1600)); for (const q of t.falls) { q.y1 = t.gy(q.x); q.y0 = q.y1 - 1150; }
   return t;
 }

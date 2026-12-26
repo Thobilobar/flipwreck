@@ -8,7 +8,8 @@ Need git "Install Git from https://git-scm.com/download/win, then open a new Pow
 Need node "Install Node.js LTS from https://nodejs.org, then open a new PowerShell."
 if (-not $Message) { $m = Select-String -Path "docs/js/config.js" -Pattern "version: '([^']+)'"; $Message = "Flipwreck " + $m.Matches[0].Groups[1].Value }
 node tools/build.mjs; if ($LASTEXITCODE) { Write-Host "Build failed. Nothing was uploaded." -ForegroundColor Red; exit 1 }
-node --test tests/game.test.mjs; if ($LASTEXITCODE) { Write-Host "A test failed. Nothing was uploaded." -ForegroundColor Red; exit 1 }
+$tests = Get-ChildItem tests -Filter *.test.mjs | ForEach-Object { "tests/$($_.Name)" }
+node --test $tests; if ($LASTEXITCODE) { Write-Host "A test failed. Nothing was uploaded." -ForegroundColor Red; exit 1 }
 git add -A
 git diff --cached --quiet
 if ($LASTEXITCODE) { git commit -m $Message; if ($LASTEXITCODE) { exit 1 } } else { Write-Host "No new changes to save." }

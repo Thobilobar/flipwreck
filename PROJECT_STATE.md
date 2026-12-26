@@ -1,6 +1,6 @@
 # Project state (public-safe)
 
-**Version** 1.2.0, 26 December 2026. Live: https://thobilobar.github.io/flipwreck/ - bot: https://t.me/FlipwreckGameBot
+**Version** 1.3.0, 26 December 2026. Live: https://thobilobar.github.io/flipwreck/ - bot: https://t.me/FlipwreckGameBot
 
 ## Decisions
 - Name Flipwreck: quick web search found no racing game with it. No trademark search was done.
@@ -11,6 +11,17 @@
 - Saves are plain JSON, validated field by field, with a backup copy and a Telegram cloud copy. Not encrypted: there is nothing of value to protect.
 - Languages: en, ru, pt, es, id, hi. Machine-written; need a native speaker's look. Car, track, driver and boss names stay in English.
 - Results show the 8 racers of that race, not a world ranking.
+
+## 1.3.0: longer play, new routes, smarter bosses
+- Fixed: from the second race in one visit, "Garage" and "Again" on the results screen did nothing (a leftover mark was copied to the next screen). The phone checks now play four races in one visit. Fixed: a boss could speak on top of an open "buy" question.
+- Boss crews bring three tricks, one per leader: rolling barrels that explode, slag that burns and takes the grip away, and the tow chain. Bosses fire in runs of six, then pause.
+- New road pieces: needle hills (4-8 s of air), stepped climbs, domed towers, and water, slag, melt or sand pouring from crags (its weight presses the car down; water puts fires out, slag starts them). The big pieces are now guaranteed a place on their road.
+- Surfaces differ in grip: rock, snow, wet city stone, soft sand.
+- Raiders carry welded plate, guns carry less energy and ammo runs out: 1-8 wrecks per race instead of up to 29. A missile still wrecks in one hit.
+- Camera shows more road below while falling and more sky while rising. Seven flip names. Long boost trails.
+- Easy races are gentler for beginners; after nine bosses the race list no longer offers the easiest tier.
+- Tests: whole races moved to one file per landscape so they run side by side.
+- Saves from 1.0-1.2 open; track times and dare links restart because the roads changed.
 
 ## 1.2.0: upgrades are physics
 - `partsOf()` in `data.js` is the only place where a garage choice becomes physics: mass, engine pull, red line, tyre grip, hull energy, air resistance, downforce, nitro flow and bottle size. `car.js` only knows forces. Speeds, climbing, wheelspin, boost fade and damage all follow from motion.

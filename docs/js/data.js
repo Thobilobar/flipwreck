@@ -33,12 +33,12 @@ export const SLOT = ['cash', 'cash', 'cash', 'ammo', 'ammo', 'repair', 'repair',
 // Weapons: ammo, seconds between shots, shell mass mp, muzzle speed spd, reach. Damage is the shell's energy when it hits.
 // q = blast energy, heat = burning, drop = how much gravity and air bend the path, emp = seconds the engine stalls.
 export const WEAPONS = [
-  { id: 'rivet',   price: 0,     ammo: 900, cd: .055, n: 1, mp: .00036, spd: 2500, range: 1400, spread: .035 },
-  { id: 'scatter', price: 12000, ammo: 90,  cd: .50,  n: 7, mp: .0016,  spd: 2000, range: 950,  spread: .13 },
-  { id: 'lance',   price: 25000, ammo: 30,  cd: .85,  n: 1, mp: .0100,  spd: 3900, range: 2400, spread: 0 },
-  { id: 'slag',    price: 42000, ammo: 600, cd: .075, n: 1, mp: .0006,  spd: 1300, range: 900,  spread: .09, heat: 2.6e4, drop: 1 },
-  { id: 'thumper', price: 68000, ammo: 24,  cd: 1.0,  n: 1, mp: .0200,  spd: 1700, range: 1700, spread: 0, q: 4.4e5 },
-  { id: 'arc',     price: 98000, ammo: 60,  cd: .60,  n: 1, mp: .0001,  spd: 4200, range: 1400, spread: 0, zap: 1.7e5, emp: 1.1, chain: 2 },
+  { id: 'rivet',   price: 0,     ammo: 500, cd: .055, n: 1, mp: .00020, spd: 2500, range: 1400, spread: .035 },
+  { id: 'scatter', price: 12000, ammo: 48,  cd: .50,  n: 7, mp: .0010,  spd: 2000, range: 950,  spread: .13 },
+  { id: 'lance',   price: 25000, ammo: 20,  cd: .85,  n: 1, mp: .0025,  spd: 3900, range: 2400, spread: 0 },
+  { id: 'slag',    price: 42000, ammo: 380, cd: .075, n: 1, mp: .0008,  spd: 1300, range: 900,  spread: .09, heat: 2.0e4, drop: 1 },
+  { id: 'thumper', price: 68000, ammo: 14,  cd: 1.0,  n: 1, mp: .0120,  spd: 1700, range: 1700, spread: 0, q: 1.9e5 },
+  { id: 'arc',     price: 98000, ammo: 40,  cd: .60,  n: 1, mp: .0001,  spd: 4200, range: 1400, spread: 0, zap: 1.2e5, emp: 1.1, chain: 2 },
 ];
 export const MISSILE = { id: 'missile', mp: .03, spd: 1900, range: 2600, q: 8.5e5 }, PIERCE = 7; // PIERCE: a shell strikes a small spot, so its energy bites deeper than a crash
 export const weaponById = id => WEAPONS.find(w => w.id === id) || WEAPONS[0];
@@ -59,21 +59,23 @@ export const ITEMS = { shield: { price: 10 }, missiles: { price: 10 }, n2o: { pr
 
 // Tracks: seed + recipe. env decides the look.
 export const TRACKS = [
-  { id: 'coral_gorge', env: 'canyon', seed: 11, tier: 1, len: 102000, mix: { ring: 1, roll: 3, dash: 1, flow: 2, trestle: 1, kick: 3, ramp: 2, peak: 1, bowl: 1, cave: 1, stack: 1, drop: 1 } },
-  { id: 'hollow_mesa', env: 'canyon', seed: 27, tier: 2, len: 114000, mix: { pocket: 1, ring: 1, roll: 2, dash: 1, flow: 2, trestle: 1, mesa: 1, kick: 3, ramp: 1, peak: 1, bowl: 1, wall: 1, cave: 2, stack: 1, drop: 1, pit: 1 } },
-  { id: 'widows_drop', env: 'canyon', seed: 38, tier: 3, len: 126000, mix: { pocket: 1, plunge: 1, ring: 1, roll: 1, dash: 1, flow: 2, trestle: 1, mesa: 1, kick: 3, peak: 2, bowl: 1, wall: 2, cave: 1, stack: 1, islands: 1, drop: 2, pit: 1, bridge: 1 } },
-  { id: 'aurora_pass', env: 'frost', seed: 45, tier: 1, len: 102000, mix: { ring: 1, roll: 3, dash: 1, flow: 2, mesa: 1, kick: 3, ramp: 1, peak: 1, bowl: 1, cave: 2, bridge: 1, drop: 1 } },
-  { id: 'glass_cavern', env: 'frost', seed: 52, tier: 2, len: 114000, mix: { pocket: 1, plunge: 1, roll: 1, dash: 1, flow: 2, mesa: 1, kick: 2, peak: 1, bowl: 1, wall: 1, cave: 4, stack: 1, bridge: 1, drop: 1 } },
-  { id: 'white_maw', env: 'frost', seed: 63, tier: 3, len: 126000, mix: { ring: 1, plunge: 1, pocket: 1, roll: 1, dash: 1, flow: 2, mesa: 2, kick: 3, peak: 2, bowl: 1, wall: 2, cave: 2, islands: 1, bridge: 2, drop: 2, pit: 1 } },
-  { id: 'sump_city', env: 'city', seed: 74, tier: 1, len: 102000, mix: { ring: 1, roll: 2, dash: 1, flow: 2, trestle: 1, kick: 3, ramp: 2, bowl: 1, cave: 1, stack: 2, islands: 1, drop: 1 } },
-  { id: 'overpass_13', env: 'city', seed: 81, tier: 2, len: 114000, mix: { ring: 2, plunge: 1, roll: 1, dash: 1, flow: 2, trestle: 2, kick: 3, ramp: 1, peak: 1, bowl: 1, wall: 1, cave: 1, stack: 2, islands: 1, drop: 1, pit: 1 } },
-  { id: 'blackout_row', env: 'city', seed: 97, tier: 3, len: 126000, mix: { ring: 1, pocket: 1, roll: 1, dash: 1, flow: 2, trestle: 1, mesa: 1, kick: 3, ramp: 1, peak: 1, bowl: 1, wall: 2, cave: 2, stack: 1, islands: 1, drop: 1, pit: 1, bridge: 1 } },
-  { id: 'lilac_dunes', env: 'dunes', seed: 104, tier: 1, len: 102000, mix: { ring: 1, roll: 3, dash: 1, flow: 2, trestle: 1, kick: 3, ramp: 2, peak: 1, bowl: 2, stack: 1, drop: 2 } },
-  { id: 'rib_valley', env: 'dunes', seed: 118, tier: 2, len: 114000, mix: { ring: 1, pocket: 1, roll: 3, dash: 1, flow: 3, trestle: 1, kick: 3, ramp: 1, peak: 1, bowl: 2, wall: 1, cave: 1, stack: 1, drop: 1, pit: 1 } },
-  { id: 'last_mirage', env: 'dunes', seed: 126, tier: 3, len: 126000, mix: { ring: 1, pocket: 1, plunge: 1, roll: 2, dash: 1, flow: 3, mesa: 1, kick: 3, peak: 2, bowl: 2, wall: 1, cave: 1, islands: 1, drop: 2, pit: 1, bridge: 1 } },
+  { id: 'coral_gorge', env: 'canyon', seed: 11, tier: 1, len: 102000, mix: { steps: 1, spire: 1, ring: 1, roll: 3, dash: 1, flow: 2, trestle: 1, kick: 3, ramp: 2, peak: 1, bowl: 1, cave: 1, stack: 1, drop: 1 } },
+  { id: 'hollow_mesa', env: 'canyon', seed: 27, tier: 2, len: 114000, mix: { steps: 1, spire: 1, pocket: 1, ring: 1, roll: 2, dash: 1, flow: 2, trestle: 1, mesa: 1, kick: 3, ramp: 1, peak: 1, bowl: 1, wall: 1, cave: 2, stack: 1, drop: 1, pit: 1 } },
+  { id: 'widows_drop', env: 'canyon', seed: 38, tier: 3, len: 126000, mix: { spire: 2, dome: 1, steps: 1, pocket: 1, plunge: 1, ring: 1, roll: 1, dash: 1, flow: 2, trestle: 1, mesa: 1, kick: 3, peak: 2, bowl: 1, wall: 2, cave: 1, stack: 1, islands: 1, drop: 2, pit: 1, bridge: 1 } },
+  { id: 'aurora_pass', env: 'frost', seed: 45, tier: 1, len: 102000, mix: { spire: 1, steps: 1, ring: 1, roll: 3, dash: 1, flow: 2, mesa: 1, kick: 3, ramp: 1, peak: 1, bowl: 1, cave: 2, bridge: 1, drop: 1 } },
+  { id: 'glass_cavern', env: 'frost', seed: 52, tier: 2, len: 114000, mix: { spire: 1, dome: 1, pocket: 1, plunge: 1, roll: 1, dash: 1, flow: 2, mesa: 1, kick: 2, peak: 1, bowl: 1, wall: 1, cave: 4, stack: 1, bridge: 1, drop: 1 } },
+  { id: 'white_maw', env: 'frost', seed: 63, tier: 3, len: 126000, mix: { spire: 2, steps: 1, ring: 1, plunge: 1, pocket: 1, roll: 1, dash: 1, flow: 2, mesa: 2, kick: 3, peak: 2, bowl: 1, wall: 2, cave: 2, islands: 1, bridge: 2, drop: 2, pit: 1 } },
+  { id: 'sump_city', env: 'city', seed: 74, tier: 1, len: 102000, mix: { steps: 1, dome: 1, ring: 1, roll: 2, dash: 1, flow: 2, trestle: 1, kick: 3, ramp: 2, bowl: 1, cave: 1, stack: 2, islands: 1, drop: 1 } },
+  { id: 'overpass_13', env: 'city', seed: 81, tier: 2, len: 114000, mix: { steps: 1, dome: 1, spire: 1, ring: 2, plunge: 1, roll: 1, dash: 1, flow: 2, trestle: 2, kick: 3, ramp: 1, peak: 1, bowl: 1, wall: 1, cave: 1, stack: 2, islands: 1, drop: 1, pit: 1 } },
+  { id: 'blackout_row', env: 'city', seed: 97, tier: 3, len: 126000, mix: { dome: 2, spire: 1, steps: 1, ring: 1, pocket: 1, roll: 1, dash: 1, flow: 2, trestle: 1, mesa: 1, kick: 3, ramp: 1, peak: 1, bowl: 1, wall: 2, cave: 2, stack: 1, islands: 1, drop: 1, pit: 1, bridge: 1 } },
+  { id: 'lilac_dunes', env: 'dunes', seed: 104, tier: 1, len: 102000, mix: { spire: 1, steps: 1, ring: 1, roll: 3, dash: 1, flow: 2, trestle: 1, kick: 3, ramp: 2, peak: 1, bowl: 2, stack: 1, drop: 2 } },
+  { id: 'rib_valley', env: 'dunes', seed: 118, tier: 2, len: 114000, mix: { spire: 1, steps: 1, ring: 1, pocket: 1, roll: 3, dash: 1, flow: 3, trestle: 1, kick: 3, ramp: 1, peak: 1, bowl: 2, wall: 1, cave: 1, stack: 1, drop: 1, pit: 1 } },
+  { id: 'last_mirage', env: 'dunes', seed: 126, tier: 3, len: 126000, mix: { spire: 2, steps: 1, dome: 1, ring: 1, pocket: 1, plunge: 1, roll: 2, dash: 1, flow: 3, mesa: 1, kick: 3, peak: 2, bowl: 2, wall: 1, cave: 1, islands: 1, drop: 2, pit: 1, bridge: 1 } },
 ];
 export const trackById = id => TRACKS.find(t => t.id === id) || null;
 
+// What the road is made of: grip = share of normal tyre grip, soft = how much it drags on the wheels.
+export const SURFACE = { canyon: { grip: 1, soft: 0 }, frost: { grip: .86, soft: 0 }, city: { grip: 1.04, soft: 0 }, dunes: { grip: .93, soft: 26 } };
 // Special events (red cards)
 export const MODES = {
   race:    { pay: 1 },
@@ -98,6 +100,6 @@ export const CREWS = [
 export const BOSSES = CREWS.flatMap((c, ci) => c.bosses.map((id, i) => ({
   id, crew: c.id, color: c.color, n: ci * 3 + i, envs: c.envs,
   wins: Math.min(6, 2 + i + Math.floor(ci / 2)), cores: 10 + ci * 5 + i * 5,
-  hook: i === 2, car: CARS[Math.min(CARS.length - 1, 1 + ci + i)].id, weapon: WEAPONS[Math.min(5, ci + i)].id,
+  trick: ['barrels', 'slick', 'chain'][i], car: CARS[Math.min(CARS.length - 1, 1 + ci + i)].id, weapon: WEAPONS[Math.min(5, ci + i)].id,
 })));
 export const RIVALS = ['Moxie', 'Grub', 'Tinker', 'Vex', 'Dollop', 'Hatch', 'Sorrel', 'Pike', 'Jinx', 'Bramble', 'Odd Job', 'Cricket', 'Fennel', 'Knuckles', 'Rook', 'Tallow'];

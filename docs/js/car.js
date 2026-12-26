@@ -5,7 +5,7 @@ import { clamp, wrapPi } from './rng.js';
 export const G = 590, SUSP = 9, DRAG = 5e-5;
 const K = 420, C = 30, ROLL = 10; // springs per unit of design mass; ROLL = air resistance to spinning
 export function makeCar(spec, st) {
-  const c = { spec, st, x: 0, y: 0, a: 0, vx: 0, vy: 0, w: 0, px: 0, py: 0, pa: 0, life: 100, alive: true, dead: 0, inv: 0, nos: 0, boostKind: 0, air: 0, spin: 0, flips: 0, ground: false, roofT: 0, stuckT: 0, spinW: 0, burn: 0, burnBy: null, stall: 0, comp: [0, 0], inTurn: 0, inBrake: false, throttle: 1, finish: 0, gs: 0, loop: 0 };
+  const c = { spec, st, x: 0, y: 0, a: 0, vx: 0, vy: 0, w: 0, px: 0, py: 0, pa: 0, life: 100, alive: true, dead: 0, inv: 0, nos: 0, boostKind: 0, air: 0, spin: 0, flips: 0, ground: false, roofT: 0, stuckT: 0, spinW: 0, burn: 0, burnBy: null, stall: 0, comp: [0, 0], inTurn: 0, inBrake: false, throttle: 1, mu: 1, finish: 0, gs: 0, loop: 0 };
   // body points: roof back, roof front, nose, tail
   const h = spec.h; c.body = [[-spec.wb * .62, -h * 1.25], [spec.wb * .35, -h * 1.35], [spec.wb * 1.32, -2], [-spec.wb * 1.35, -4]];
   return c;
@@ -28,6 +28,11 @@ function contact(t, x, y, R, vx, vy) {
     if (p > ct.p) { ct.p = p; ct.nx = nx; ct.ny = ny; ct.k = s.k; ct.o = s.o; }
   }
   return ct.p > 0;
+}
+// A loose round body (barrel) rolling and bouncing over the same road.
+export function rollBody(b, t, dt) {
+  b.vy += G * dt; const v = Math.hypot(b.vx, b.vy), k = DRAG * v * 1.5 * dt; b.vx -= b.vx * k; b.vy -= b.vy * k; b.x += b.vx * dt; b.y += b.vy * dt; b.a += b.w * dt;
+  if (contact(t, b.x, b.y, b.r, b.vx, b.vy)) { const { nx, ny, p } = ct; b.x += nx * p; b.y += ny * p; const vn = b.vx * nx + b.vy * ny; if (vn < 0) { const j = -vn * (vn < -160 ? 1.42 : 1); b.vx += nx * j; b.vy += ny * j; } const tx = -ny, ty = nx, slip = b.vx * tx + b.vy * ty - b.w * b.r, f = clamp(-slip / 3, -.9 * G * dt * 3, .9 * G * dt * 3); b.vx += tx * f; b.vy += ty * f; b.w -= 2 * f / b.r; } // friction turns sliding into rolling
 }
 // ev(type, value) receives: land, flip, loop, crash (value = impact energy), wreck
 export function stepCar(c, t, dt, ev) {
@@ -54,7 +59,7 @@ export function stepCar(c, t, dt, ev) {
   // tyres: the engine's pull is shared between the wheels that touch, and each can only pass on grip x load
   if (wheels) { let F = 0; const load = (W[0] ? W[0].N : 0) + (W[1] ? W[1].N : 0) || 1;
     for (const q of W) { if (!q) continue; const { nx, ny } = q; if (q.N <= 0) continue; let tx = -ny, ty = nx; if (tx * cs + ty * sn < 0) { tx = -tx; ty = -ty; } if (nx * sn - ny * cs <= .25) continue;
-      const vt = c.vx * tx + c.vy * ty, lim = st.mu * q.N; let f = c.hold ? -vt * 20 : c.inBrake ? -vt * 8 : (c.stall > 0 ? pull(st, Math.max(vt, st.red), false) : pull(st, vt, nitro, c.throttle)) / m; f = clamp(f * q.N / load, -lim, lim); F = Math.max(F, Math.abs(f) >= lim ? 1 : 0); ax += tx * f; ay += ty * f; const hold = clamp(-ty * G * q.N / load, 0, Math.max(0, f)); tq += (q.rx * ty - q.ry * tx) * (hold * .62 + (f - hold) * .06); } // on a wall the car's own weight peels it off; a low engine and soft arms take most of the wheelie on the flat
+      const vt = c.vx * tx + c.vy * ty, lim = st.mu * c.mu * q.N; let f = c.hold ? -vt * 20 : c.inBrake ? -vt * 8 : (c.stall > 0 ? pull(st, Math.max(vt, st.red), false) : pull(st, vt, nitro, c.throttle)) / m; f = clamp(f * q.N / load, -lim, lim); F = Math.max(F, Math.abs(f) >= lim ? 1 : 0); ax += tx * f; ay += ty * f; const hold = clamp(-ty * G * q.N / load, 0, Math.max(0, f)); tq += (q.rx * ty - q.ry * tx) * (hold * .62 + (f - hold) * .06); } // on a wall the car's own weight peels it off; a low engine and soft arms take most of the wheelie on the flat
     c.slip = F; }
   c.vx += ax * dt; c.vy += ay * dt; c.w += tq / I * dt;
   // hull against road
