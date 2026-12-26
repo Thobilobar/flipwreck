@@ -81,7 +81,10 @@ export const TRACKS = [
   { id: 'tanker_bluff', env: 'canyon', seed: 143, tier: 2, len: 112000, mix: { farm: 2, tent: 1, steps: 1, spire: 1, ring: 1, roll: 2, flow: 2, trestle: 1, kick: 2, ramp: 1, peak: 1, bowl: 1, stack: 1, drop: 1 } },
   { id: 'frozen_pipeline', env: 'frost', seed: 157, tier: 1, len: 102000, mix: { farm: 1, tent: 2, spire: 1, ring: 1, roll: 3, dash: 1, flow: 2, mesa: 1, kick: 2, bowl: 1, cave: 1, bridge: 1, drop: 1 } },
   { id: 'refinery_9', env: 'city', seed: 169, tier: 3, len: 124000, mix: { farm: 3, tent: 2, teeth: 1, dome: 1, ring: 1, pocket: 1, dash: 1, flow: 2, trestle: 1, kick: 2, peak: 1, bowl: 1, wall: 1, cave: 1, stack: 1, drop: 1, pit: 1 } },
-  { id: 'oil_mirage', env: 'dunes', seed: 181, tier: 2, len: 114000, mix: { farm: 2, tent: 2, teeth: 1, spire: 1, plunge: 1, roll: 2, flow: 3, kick: 2, ramp: 1, bowl: 2, mesa: 1, drop: 1, pit: 1 } },
+  { id: 'oil_mirage', env: 'dunes', seed: 181, tier: 2, len: 114000, mix: { farm: 2, tent: 2, teeth: 1, spire: 1, plunge: 1, roll: 2, flow: 3, kick: 2, ramp: 1, bowl: 2, mesa: 1, drop: 1, pit: 1 } },  // 1.9: the switchback roads
+  { id: 'boomerang_pass', env: 'frost', seed: 194, tier: 2, len: 112000, mix: { hairpin: 2, spire: 1, plunge: 1, ring: 1, roll: 2, flow: 2, mesa: 1, kick: 2, bowl: 1, cave: 1, log: 2, drop: 1, dash: 1 } },
+  { id: 'rebound_row', env: 'city', seed: 207, tier: 1, len: 104000, mix: { hairpin: 1, tent: 1, dome: 1, ring: 1, roll: 2, flow: 2, trestle: 1, kick: 2, ramp: 1, bowl: 1, log: 2, stack: 1, dash: 1 } },
+  { id: 'echo_canyon', env: 'canyon', seed: 218, tier: 3, len: 124000, mix: { hairpin: 2, teeth: 1, spire: 1, pocket: 1, plunge: 1, farm: 1, flow: 2, kick: 2, peak: 1, bowl: 1, log: 2, wall: 1, cave: 1, drop: 1, dash: 1, stack: 1 } },
 ];
 export const trackById = id => TRACKS.find(t => t.id === id) || null;
 
@@ -126,7 +129,7 @@ export const CREWS = [
 export const BOSSES = CREWS.flatMap((c, ci) => c.bosses.map((id, i) => ({
   id, crew: c.id, color: c.color, n: ci * 3 + i, envs: c.envs,
   wins: Math.min(6, 2 + i + Math.floor(ci / 2)), cores: 10 + ci * 5 + i * 5,
-  trick: ['barrels', 'slick', 'chain'][i], car: CARS[Math.min(CARS.length - 1, 1 + ci + i)].id, weapon: WEAPONS[Math.min(5, ci + i)].id,
+  trick: id === 'static' ? 'pulse' : ['barrels', 'slick', 'chain'][i], car: CARS[Math.min(CARS.length - 1, 1 + ci + i)].id, weapon: WEAPONS[Math.min(5, ci + i)].id,
 })));
 // How a boss paints the car: crew colour, a crown on the door.
 export const bossLook = b => ({ col: b.color, stripe: ['duo', 'slash', 'flame'][b.n % 3], scol: '#1c1030', decal: 'crown', on: [], own: [] });

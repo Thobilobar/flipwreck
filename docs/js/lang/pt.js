@@ -333,5 +333,10 @@ export default {
  "md.mortar": "Todos usam o mesmo Trovão. Carros vão voar.",
  "m.twins": "Carros iguais",
  "md.twins": "Todos dirigem um {car}, você também. Só vale a habilidade.",
- "tip15": "Depois da rampa de aço costuma vir outra. Pouse do lado de lá."
+ "tip15": "Depois da rampa de aço costuma vir outra. Pouse do lado de lá.",
+ "tk.pulse": "Solta uma onda elétrica",
+ "hPulse": "Ele está carregando! Afaste-se antes do choque.",
+ "zap1": "CHOQUE!",
+ "sh0": "SEM BLINDAGEM!",
+ "tip16": "A parede curva joga você de volta numa plataforma. Pouse, volte e salte o vão."
 };

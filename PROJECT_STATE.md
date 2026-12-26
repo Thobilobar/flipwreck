@@ -1,6 +1,6 @@
 # Project state (public-safe)
 
-**Version** 1.8.0, 26 December 2026. Live: https://thobilobar.github.io/flipwreck/ - bot: https://t.me/FlipwreckGameBot
+**Version** 1.9.0, 26 December 2026. Live: https://thobilobar.github.io/flipwreck/ - bot: https://t.me/FlipwreckGameBot
 
 ## Decisions
 - Name Flipwreck: quick web search found no racing game with it. No trademark search was done.
@@ -11,6 +11,14 @@
 - Saves are plain JSON, validated field by field, with a backup copy and a Telegram cloud copy. Not encrypted: there is nothing of value to protect.
 - Languages: en, ru, pt, es, id, hi. Machine-written; need a native speaker's look. Car, track, driver and boss names stay in English.
 - Results show the 8 racers of that race, not a world ranking.
+
+## 1.9.0: switchbacks, shock wave, silver armour, hollow logs
+- From the clips (Thunder God boss and heist, Berserker; Valkyrie was a repeat).
+- `hairpin` in `track.js`: the road curls into a ceiling, the car drops backwards onto a shelf, a bent wall turns it round, a kicker throws it over the curl. All physics, no script. The shape was swept with whole races; the ceiling must end about 6 degrees before flat. Test: every car, stock and tuned, gets through.
+- `log`: hollow trunk or pipe over the road, drawn in two halves (`trunk` in `render.js`), boards at the exit.
+- Three tracks: Boomerang Pass, Rebound Row, Echo Canyon (append-only list, 19 in all). The 16 older roads are unchanged.
+- Boss trick `pulse` (Static): the coil charges for .9 s and costs engine power, then a wave runs out 620 units, stalls and shoves, fading with distance.
+- The shield is shown as bare steel plate instead of a bubble; the plates fly off when the extra life is gone.
 
 ## 1.8.0: steel roads, four tracks, same-gun and one-model races
 - From the clips: steel half-ramps on gas tanks (`farm`) and steel tents (`tent`) in `track.js`, drawn by `tank` and `girder` in `render.js`. The 12 older roads are unchanged; a test holds their fingerprints.

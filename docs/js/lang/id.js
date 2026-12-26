@@ -333,5 +333,10 @@ export default {
  "md.mortar": "Semua memakai Penggelegar yang sama. Mobil akan terbang.",
  "m.twins": "Mobil Kembar",
  "md.twins": "Semua memakai {car}, kamu juga. Hanya keahlian yang menentukan.",
- "tip15": "Di belakang ramp baja sering ada ramp lain. Mendaratlah di sisi jauhnya."
+ "tip15": "Di belakang ramp baja sering ada ramp lain. Mendaratlah di sisi jauhnya.",
+ "tk.pulse": "Melepas gelombang listrik",
+ "hPulse": "Dia mengisi daya! Menjauh sebelum meledak.",
+ "zap1": "KESETRUM!",
+ "sh0": "PELINDUNG HILANG!",
+ "tip16": "Dinding melengkung melemparmu ke langkan. Mendarat, berbalik, lalu lompati celah."
 };

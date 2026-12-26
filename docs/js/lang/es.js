@@ -333,5 +333,10 @@ export default {
  "md.mortar": "Todos llevan el mismo Tronador. Los coches van a volar.",
  "m.twins": "Coches iguales",
  "md.twins": "Todos conducen un {car}, tú también. Solo cuenta la habilidad.",
- "tip15": "Tras la rampa de acero suele haber otra. Aterriza en el lado lejano."
+ "tip15": "Tras la rampa de acero suele haber otra. Aterriza en el lado lejano.",
+ "tk.pulse": "Lanza una onda eléctrica",
+ "hPulse": "¡Se está cargando! Aléjate antes de la descarga.",
+ "zap1": "¡CHISPAZO!",
+ "sh0": "¡SIN BLINDAJE!",
+ "tip16": "El muro curvo te lanza hacia atrás a una cornisa. Aterriza, gira y salta el hueco."
 };

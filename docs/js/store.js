@@ -24,7 +24,7 @@ export function sanitize(o) {
   if (Array.isArray(o.tasks)) s.tasks = o.tasks.slice(0, 3).filter(t => t && Object.hasOwn(TASKS, t.k)).map(t => ({ k: t.k, n: num(t.n, 1, 1, 1e6), have: num(t.have, 0, 0, 1e6), got: bool(t.got, false) }));
   for (const k of ['cores', 'bolts']) s.free[k] = num(o.free && o.free[k], 0, 0, 50);
   for (const k of ['sfx', 'music', 'buzz', 'assist']) s.set[k] = bool(o.set && o.set[k], true); s.set.lang = /^[a-z]{2}$/.test(o.set?.lang) ? o.set.lang : '';
-  for (const k of ['bbarrels', 'bslick', 'turn', 'flip', 'roof', 'shoot', 'boss', 'rotate', 'home']) if (o.seen && o.seen[k]) s.seen[k] = 1;
+  for (const k of ['bbarrels', 'bslick', 'bpulse', 'turn', 'flip', 'roof', 'shoot', 'boss', 'rotate', 'home']) if (o.seen && o.seen[k]) s.seen[k] = 1;
   for (const k in s.ad) s.ad[k] = k === 'day' ? (/^\d{4}-\d\d-\d\d$/.test(o.ad?.day) ? o.ad.day : '') : num(o.ad && o.ad[k], 0, 0, 4e12);
   s.hold = num(o.hold, 0, 0, 30); s.first = num(o.first, 0, 0, 4e12); s.at = num(o.at, 0, 0, 4e12); return s;
 }
