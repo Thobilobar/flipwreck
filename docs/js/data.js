@@ -11,7 +11,13 @@ export const CARS = [
   { id: 'comet',    price: 190000, cores: 160, step: 9000,  m: .92,  cd: .70,  turn: 7.8, wb: 46, h: 13, r: 16, axles: [-46, 44],     bars: { engine: [5, 4], nitro: [5, 4], armor: [2, 3] }, parts: ['fins', 'wing', 'blower', 'spikes', 'flag'] },
   { id: 'monolith', price: 280000, cores: 220, step: 12000, m: 2.10, cd: 1.40, turn: 6.4, wb: 45, h: 20, r: 20, axles: [-45, 45],     bars: { engine: [7, 3], nitro: [4, 4], armor: [6, 4] }, parts: ['bull', 'horns', 'chains', 'rack', 'snorkel', 'flag'] },
 ];
-export const carById = id => CARS.find(c => c.id === id) || CARS[0];
+// The armoured convoy of the heist. Not for sale. They obey the same physics as every car: bigger motor, much more mass, thicker hull.
+export const RIGS = [
+  { id: 'courier', size: 's', loot: 800,  F: 1.3, hull: 1.0, m: 1.70, cd: 1.3, turn: 5.6, wb: 46, h: 18, r: 18, axles: [-46, 46],          bars: { engine: [4, 5], nitro: [2, 3], armor: [2, 4] }, parts: [] },
+  { id: 'hauler',  size: 'm', loot: 1300, F: 2.0, hull: 1.35, m: 2.90, cd: 1.6, turn: 4.6, wb: 62, h: 23, r: 19, axles: [-62, -22, 62],     bars: { engine: [4, 5], nitro: [2, 3], armor: [2, 4] }, parts: [] },
+  { id: 'vault',   size: 'l', loot: 2000, F: 2.9, hull: 1.9, m: 4.60, cd: 1.9, turn: 4.0, wb: 82, h: 29, r: 22, axles: [-82, -35, 36, 82], bars: { engine: [4, 5], nitro: [2, 3], armor: [2, 4] }, parts: [] },
+];
+export const carById = id => CARS.find(c => c.id === id) || RIGS.find(c => c.id === id) || CARS[0];
 export const LANES = ['engine', 'nitro', 'armor'], GUN_STEPS = 5;
 export const upgradeCost = car => car.step;                                   // one price per step, like buying the same part again
 export const gunCost = w => Math.round((900 + w.price * .12) / 100) * 100;     // a gun's upgrades belong to the gun
@@ -19,7 +25,7 @@ export const gunCost = w => Math.round((900 + w.price * .12) / 100) * 100;     /
 // F engine pull, red red-line speed, mu tyre grip, hull energy the frame can absorb, cd air resistance, df downforce.
 export function partsOf(carId, up = {}, wheelId = 'stock', on = []) {
   const c = carById(carId), w = wheelById(wheelId), L = k => c.bars[k][0] + Math.min(c.bars[k][1], up[k] || 0), e = L('engine'), n = L('nitro'), a = L('armor');
-  const s = { m: c.m + .012 * e + .006 * n + .032 * a + (w.m || 0), F: 1900 + 135 * e, red: (1440 + 42 * e) * (w.roll || 1), mu: 4.7 * (w.grip || 1), hull: 6e5 * (.72 + .13 * a) + (w.hull || 0), cd: c.cd, df: 0, nosF: .34 + .05 * n, nosR: .42 + .026 * n, nosT: .8 + .13 * n, turn: c.turn, ammo: 1 };
+  const s = { m: c.m + .012 * e + .006 * n + .032 * a + (w.m || 0), F: (1900 + 135 * e) * (c.F || 1), red: (1440 + 42 * e) * (w.roll || 1), mu: 4.7 * (w.grip || 1), hull: 6e5 * (.72 + .13 * a) * (c.hull || 1) + (w.hull || 0), cd: c.cd, df: 0, nosF: .34 + .05 * n, nosR: .42 + .026 * n, nosT: .8 + .13 * n, turn: c.turn, ammo: 1 };
   for (const p of on) { const q = c.parts.includes(p) && PARTS[p]; if (!q) continue; s.m += q.m || 0; s.F += q.F || 0; s.hull += q.hull || 0; s.cd += q.cd || 0; s.df += q.df || 0; s.nosT *= 1 + (q.nos || 0); s.ammo *= 1 + (q.ammo || 0); }
   s.m0 = c.m + .05; s.J = s.m / 1.05 * (c.wb / 41) ** 2; s.I = 1150 * (c.wb / 41) ** 2; return s; // I is per unit of mass
 }
@@ -80,16 +86,23 @@ export const SURFACE = { canyon: { grip: 1, soft: 0 }, frost: { grip: .86, soft:
 export const MODES = {
   race:    { pay: 1 },
   jackpot: { pay: 2.4, special: true },            // only first place pays
-  burn:    { pay: 1.35, special: true, nitro: true }, // everyone boosts all race
+  burn:    { pay: 1.35, special: true, nitro: true, own: true }, // everyone boosts all race. own = keeps its own records
   heavy:   { pay: 1.6, special: true, cars: ['monolith', 'centipede', 'drayman'] },
   bare:    { pay: 1.45, special: true, bare: true },   // no weapons at all
   pellet:  { pay: 1.5, special: true, gun: 'scatter' }, // everybody gets the same scattergun
   sprint:  { pay: 1.5, special: true, cars: ['velour', 'comet'] },
+  heist:   { pay: 0, special: true, own: true, convoy: ['courier', 'hauler', 'vault', 'courier', 'hauler', 'courier', 'vault'] }, // wreck a truck, keep its cash. Places pay nothing
+  longshot:{ pay: 1.5, special: true, gun: 'lance' },
+  jolt:    { pay: 1.5, special: true, gun: 'arc' },
 };
 export const PLACE_PAY = [5000, 3000, 2000, 1200, 800, 500, 300, 200];
 export const TIER_PAY = [0, .55, .85, 1.25];
 // Prize for a place. Fame: every beaten boss raises the prize money by 5%.
 export const FAME = .05, purse = (place, tier, mode, bosses = 0) => mode === 'jackpot' && place > 1 ? 0 : Math.round(PLACE_PAY[place - 1] * TIER_PAY[tier] * (MODES[mode] || MODES.race).pay * (1 + FAME * Math.min(40, bosses)) / 10) * 10;
+
+// What a truck carries. It pays once: after that it is empty.
+export const lootOf = (rig, tier, bosses = 0) => Math.round(rig.loot * TIER_PAY[tier] * (1 + FAME * Math.min(40, bosses)) / 10) * 10;
+export const recKey = ev => MODES[ev.mode] && MODES[ev.mode].own ? ev.track + '.' + ev.mode : ev.track;
 
 // Boss ladder: 5 crews of 3.
 export const CREWS = [
@@ -104,4 +117,6 @@ export const BOSSES = CREWS.flatMap((c, ci) => c.bosses.map((id, i) => ({
   wins: Math.min(6, 2 + i + Math.floor(ci / 2)), cores: 10 + ci * 5 + i * 5,
   trick: ['barrels', 'slick', 'chain'][i], car: CARS[Math.min(CARS.length - 1, 1 + ci + i)].id, weapon: WEAPONS[Math.min(5, ci + i)].id,
 })));
+// How a boss paints the car: crew colour, a crown on the door.
+export const bossLook = b => ({ col: b.color, stripe: ['duo', 'slash', 'flame'][b.n % 3], scol: '#1c1030', decal: 'crown', on: [], own: [] });
 export const RIVALS = ['Moxie', 'Grub', 'Tinker', 'Vex', 'Dollop', 'Hatch', 'Sorrel', 'Pike', 'Jinx', 'Bramble', 'Odd Job', 'Cricket', 'Fennel', 'Knuckles', 'Rook', 'Tallow'];

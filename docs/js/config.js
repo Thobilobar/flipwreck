@@ -1,6 +1,6 @@
 // Public settings only. Everything here can be read by anyone. NEVER put a bot token or a secret here.
 export const CONFIG = {
-  version: '1.5.0',
+  version: '1.7.0',
   bot: 'FlipwreckGameBot', // bot username without @, used in share links
   ads: {
     enabled: false,   // the one switch. Turn on after the game is published and your ad blocks are approved.

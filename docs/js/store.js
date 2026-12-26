@@ -1,5 +1,5 @@
 // Player state: limits, validation, saving, cloud copy.
-import { CARS, WEAPONS, WHEELS, LANES, GUN_STEPS, TRACKS, MODES, BOSSES, STRIPES, DECALS, carById } from './data.js';
+import { CARS, WEAPONS, WHEELS, LANES, GUN_STEPS, TRACKS, MODES, BOSSES, STRIPES, DECALS, carById, recKey } from './data.js';
 import { validCode } from './friend.js';
 import { rng } from './rng.js';
 export const SAVE_V = 5; // 2: tracks were rebuilt in 1.1. 3: again in 1.2, and gun upgrades moved from the car to the gun. 4: again in 1.3. 5: again in 1.4
@@ -16,7 +16,7 @@ export function sanitize(o) {
   const list = (v, all) => all.filter((x, i) => i === 0 || (Array.isArray(v) && v.includes(x.id))).map(x => x.id);
   s.weapons = list(o.weapons, WEAPONS); s.wheels = list(o.wheels, WHEELS); if (s.weapons.includes(o.weapon)) s.weapon = o.weapon; for (const w of s.weapons) { const v = num(o.guns && o.guns[w], 0, 0, GUN_STEPS); if (v) s.guns[w] = v; } if (o.v < 3 && old) s.guns[s.weapon] = Math.max(s.guns[s.weapon] || 0, old); if (s.wheels.includes(o.wheel)) s.wheel = o.wheel;
   s.wins = num(o.wins, bossAt(s.boss).wins, 0, 6); s.tries = num(o.tries, 0, 0, 99);
-  if (o.v >= 5) for (const t of TRACKS) { const r = o.records && o.records[t.id]; if (r) s.records[t.id] = num(r, 0, 1000, 6e5); }
+  if (o.v >= 5) for (const t of TRACKS) { const r = o.records && o.records[t.id]; if (r) s.records[t.id] = num(r, 0, 1000, 6e5); for (const m in MODES) { const k = recKey({ track: t.id, mode: m }), q = k !== t.id && o.records && o.records[k]; if (q) s.records[k] = num(q, 0, 1000, 6e5); } }
   for (const k in s.stats) s.stats[k] = num(o.stats && o.stats[k], 0, 0, M);
   if (Array.isArray(o.events)) s.events = o.events.slice(0, 5).filter(e => e && TRACKS.some(t => t.id === e.track) && Object.hasOwn(MODES, e.mode)).map(e => ({ track: e.track, mode: e.mode, tier: num(e.tier, 1, 1, 3), seed: num(e.seed, 1, 0, 1e9) }));
   s.day = /^\d{4}-\d\d-\d\d$/.test(o.day) ? o.day : ''; s.streak = num(o.streak, 0, 0, 9999); s.crate = bool(o.crate, false);
@@ -29,7 +29,8 @@ export function sanitize(o) {
 }
 const hexed = (v, d) => /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : d;
 // one look per car: paint, stripe, decal and parts. `own` lists what was bought: p:part s:stripe d:decal
-export function cleanLook(c, l) { l = l && typeof l === 'object' ? l : {}; const all = [...c.parts.map(p => 'p:' + p), ...STRIPES.slice(1).map(p => 's:' + p), ...DECALS.slice(1).map(p => 'd:' + p)], own = all.filter(x => Array.isArray(l.own) && l.own.includes(x)); return { col: hexed(l.col, ''), scol: hexed(l.scol, '#fff3dc'), stripe: own.includes('s:' + l.stripe) ? l.stripe : 'none', decal: own.includes('d:' + l.decal) ? l.decal : 'none', on: c.parts.filter(p => own.includes('p:' + p) && Array.isArray(l.on) && l.on.includes(p)), own }; }
+const extras = c => [...c.parts.map(p => 'p:' + p), ...STRIPES.slice(1).map(p => 's:' + p), ...DECALS.slice(1).map(p => 'd:' + p)];
+export function cleanLook(c, l) { l = l && typeof l === 'object' ? l : {}; const own = extras(c).filter((x, i) => Array.isArray(l.own) ? l.own.includes(x) : typeof l.own === 'number' && Math.floor(l.own / 2 ** i) % 2 === 1); return { col: hexed(l.col, ''), scol: hexed(l.scol, '#fff3dc'), stripe: own.includes('s:' + l.stripe) ? l.stripe : 'none', decal: own.includes('d:' + l.decal) ? l.decal : 'none', on: c.parts.filter(p => own.includes('p:' + p) && Array.isArray(l.on) && l.on.includes(p)), own }; }
 export const lookOf = id => S.looks[id] || cleanLook(carById(id));
 export const bossAt = n => BOSSES[n % BOSSES.length];
 export const TASKS = { flips: [20, 35, 50], kills: [6, 10, 15], wins: [1, 2, 3], races: [3, 4, 5], crates: [8, 12, 18] };
@@ -38,7 +39,9 @@ const dayNo = d => Math.round(Date.parse(d + 'T12:00:00Z') / 864e5);
 let key = 'fw1', cloud = null, ct = 0, onFull = null;
 export let S = fresh();
 export function load(id, cloudApi, full) { key = 'fw1' + (id ? '_' + id : ''); cloud = cloudApi; onFull = full; let ok = false; for (const k of [key, key + 'b']) { try { const o = JSON.parse(localStorage.getItem(k)); if (o && o.v) { S = sanitize(o); ok = true; break; } } catch { } } if (!ok) S = fresh(); if (!S.first) S.first = Date.now(); if (S.hold) { S.cores += S.hold; S.hold = 0; } roll(); save(); return S; }
-export function save() { S.at = Date.now(); const j = JSON.stringify(S); try { const old = localStorage.getItem(key); if (old) localStorage.setItem(key + 'b', old); localStorage.setItem(key, j); } catch { onFull && onFull(); } if (cloud && j.length < 4000) { clearTimeout(ct); ct = setTimeout(() => cloud.cloudSet(key, j), 1500); } }
+export function save() { S.at = Date.now(); const j = JSON.stringify(S); try { const old = localStorage.getItem(key); if (old) localStorage.setItem(key + 'b', old); localStorage.setItem(key, j); } catch { onFull && onFull(); } const c = cloud && forCloud(S, j); if (c) { clearTimeout(ct); ct = setTimeout(() => cloud.cloudSet(key, c), 1500); } }
+// Telegram keeps at most 4096 characters. A garage that owns everything is packed: the list of bought looks becomes one number per car.
+export function forCloud(s, j = JSON.stringify(s)) { if (j.length < 4000) return j; const looks = {}; for (const c of CARS) if (s.looks[c.id]) looks[c.id] = { ...s.looks[c.id], own: extras(c).reduce((n, x, i) => s.looks[c.id].own.includes(x) ? n + 2 ** i : n, 0) }; j = JSON.stringify({ ...s, looks }); return j.length < 4096 ? j : ''; }
 export async function pull() { if (!cloud) return false; const j = await cloud.cloudGet(key); if (!j) return false; try { const r = sanitize(JSON.parse(j)); if (r.stats.races > S.stats.races) { S = merge(r, S); roll(); save(); return true; } } catch { } return false; }
 // Totals never go backwards, unlocks are joined.
 export function merge(a, b) { const r = sanitize(a); for (const c in b.cars) { r.cars[c] = r.cars[c] || {}; for (const k of LANES) r.cars[c][k] = Math.max(r.cars[c][k] || 0, b.cars[c][k] || 0); } for (const c in b.looks) { const l = b.looks[c]; r.looks[c] = { ...(l.own.length >= (r.looks[c]?.own.length || 0) ? l : r.looks[c]), own: [...new Set([...(r.looks[c]?.own || []), ...l.own])] }; } r.friend = r.friend || b.friend; r.thanks = [...new Set([...r.thanks, ...b.thanks])]; for (const w in b.guns) r.guns[w] = Math.max(r.guns[w] || 0, b.guns[w]); r.weapons = [...new Set([...r.weapons, ...b.weapons])]; r.wheels = [...new Set([...r.wheels, ...b.wheels])]; for (const t in b.records) r.records[t] = Math.min(r.records[t] || 1e9, b.records[t]); for (const k in r.stats) r.stats[k] = Math.max(r.stats[k], b.stats[k]); if (b.boss > r.boss) { r.boss = b.boss; r.wins = b.wins; r.tries = b.tries; } r.set = b.set; return sanitize(r); }

@@ -35,4 +35,6 @@ export default {
   fame: 'fame +{n}%', worn: 'His car still shows the dents from last time.',
   tip13: 'Beat bosses. Every one of them raises your prize money.',
   hFlip: 'Landed flips fill your nitro. More flips, longer boost!', hRoof: 'Land on your wheels. A car on its roof is lost.', restart: 'Restart',
+  bossList: 'Boss list', beatenOf: '{n} of {all} beaten', nowUp: 'Up now', before: 'Bosses to beat before this one: {n}', timesBeaten: 'Beaten {n}×. This one knows better now.', back: 'Back', car: 'Car', gunW: 'Weapon', trick: 'Trick', where: 'Races in', prize: 'Prize', 'tk.barrels': 'Drops rolling barrels', 'tk.slick': 'Spills burning slag', 'tk.chain': 'Throws a tow chain', 'e.canyon': 'Canyon', 'e.frost': 'Ice pass', 'e.city': 'Dead city', 'e.dunes': 'Dunes', perTruck: 'Each truck', 'hs.s': 'Small trucks robbed: {n}', 'hs.m': 'Medium trucks robbed: {n}', 'hs.l': 'Big trucks robbed: {n}', 'm.heist': 'Convoy Heist', 'md.heist': 'Wreck the money trucks and keep the cash. Places pay nothing.', 'm.longshot': 'Long Shot', 'md.longshot': 'Everybody gets the same Long Lance.', 'm.jolt': 'Blackout', 'md.jolt': 'Everybody gets the same Arc Coil. Engines will stall.', tip14: 'A robbed truck is empty. Look for the price tag and hit the next one.',
+  
 };

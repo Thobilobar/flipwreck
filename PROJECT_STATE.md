@@ -1,6 +1,6 @@
 # Project state (public-safe)
 
-**Version** 1.5.0, 26 December 2026. Live: https://thobilobar.github.io/flipwreck/ - bot: https://t.me/FlipwreckGameBot
+**Version** 1.7.0, 26 December 2026. Live: https://thobilobar.github.io/flipwreck/ - bot: https://t.me/FlipwreckGameBot
 
 ## Decisions
 - Name Flipwreck: quick web search found no racing game with it. No trademark search was done.
@@ -12,8 +12,24 @@
 - Languages: en, ru, pt, es, id, hi. Machine-written; need a native speaker's look. Car, track, driver and boss names stay in English.
 - Results show the 8 racers of that race, not a world ranking.
 
+## 1.7.0: boss list and convoy heist
+- Boss list (owner's request): one strip with all 15 bosses. Swipe, arrows, wheel or tap; the details follow the swipe. Shows crew, quote, car, gun, trick, worlds, prize, times beaten. Opened from the title screen, the race list, the boss talk and the menu ladder. `wanted()` in main.js.
+- Convoy Heist, from the owner's clip: seven armoured trucks in three sizes (`RIGS` in data.js), same physics as every car. A wrecked truck pays its price tag once (`lootOf`), then drives on empty and the target ring prefers the others. Places pay nothing. Balanced to about one first prize, more for a full robbery.
+- Two more same-gun races: Long Shot (Long Lance) and Blackout (Arc Coil).
+- Fixed: Full Burn times went into the normal track record and into dare links. Full Burn and Heist now keep their own records (`recKey`, keys like `coral_gorge.burn`). Times set before 1.7 cannot be told apart and stay. Their results have no share button.
+- Fixed: a player who owned everything could pass Telegram's 4096-character limit and the cloud copy stopped silently. `forCloud()` packs such saves.
+- Bosses race in crew colours with a crown on the door, the same car the list shows.
+- Clips studied: All Nitro (Wraith), Highspeed Heist (Butcher), bosses Midnight, Psychohauler, Wraith. The Butcher boss clip was the same file as before.
+- Physics, roads and old saves are unchanged.
+
+## 1.6.0: audit finished
+- Fixed: the far hills were placed by distance x zoom, so every camera zoom slid them sideways: wrong way in 14-20% of frames, up to 12 px in one frame. They now follow the distance really travelled (`roll` in render.js): 1-2% of frames (mostly a car really rolling back) and at most 1.4 px.
+- Fixed: one stale file on the host (GitHub may serve an old copy for some minutes after a publish) stopped an update from installing on that visit. The installer now asks a second time past the caches and still refuses a wrong file (test in game.test.mjs). The game also asks for updates itself, at start and after 30 minutes in the background.
+- Seen in the older clips and added in our own design: airships over city and ice, balloons over canyon and dunes, one creature per stretch of cave wall whose eyes follow the car. Windmill blades turn. The city lamp picture is no longer cut off. Scenery only: physics, roads and records are unchanged.
+- Tested: updates 1.4 and 1.5 to 1.6 with a normal and a stale host, first load on a slow line (about 11 s at 400 kbit/s, 500 KB), saves from 1.0 and damaged saves through the real screens.
+
 ## 1.5.0: full audit
-Method: all game code read except the two files that only draw car art (body.js, ink.js); every screen measured in 6 languages x 7 sizes; random-tap robots; storage, picture, interruption, midnight and memory tests; whole careers simulated from first race to second lap; selected frames compared with the reference recordings, plus the measurements taken from them earlier.
+Method: all game code read (body.js and ink.js, which only draw car art, were read during 1.6.0); every screen measured in 6 languages x 7 sizes; random-tap robots; storage, picture, interruption, midnight and memory tests; whole careers simulated from first race to second lap; selected frames compared with the reference recordings, plus the measurements taken from them earlier.
 - Fixed: boss 12 could stun-lock the player (coil gun). After a stall the ignition is safe for 3 s. Rewards are saved at the finish line, not 3.4 s later. Double taps no longer stack or close windows. The daily crate and shop renew when midnight passes with the game open. Clipped labels in all languages. Cars could drop off the end of the road after the finish.
 - Balance: every lost duel wears the boss's car (up to 12 times). Fame: +5% prize money per beaten boss. Simulated careers: ladder done in about 130-190 races, every car bought during the second lap.
 - Feel: world clouds, birds and wind streaks show real speed in flight; one-piece flame trails; lamps and headlights in caves; slim scenery passes in front of the camera; the body rattles with engine and road; heavy cars stop spinning sooner after release.

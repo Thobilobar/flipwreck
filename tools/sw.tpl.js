@@ -4,7 +4,9 @@ const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')
 const text = /\.(js|css|html|json|webmanifest)$/;
 async function digest(p, buf) { if (text.test(p)) buf = new TextEncoder().encode(new TextDecoder().decode(buf).replace(/\r\n/g, '\n')); return hex(await crypto.subtle.digest('SHA-256', buf)).slice(0, 20); }
 const url = p => new URL(p, self.registration.scope).href, keyOf = p => url(p) + '?h=' + FILES[p];
-async function get(p) { const c = await caches.open(C), k = keyOf(p), had = await c.match(k); if (had) return had; const r = await fetch(url(p), { cache: 'no-cache' }); if (!r.ok) throw new Error(p + ' ' + r.status); const b = await r.clone().arrayBuffer(); if (await digest(p, b) !== FILES[p]) throw new Error('bad hash ' + p); await c.put(k, r.clone()); return r; }
+async function get(p) { const c = await caches.open(C), k = keyOf(p), had = await c.match(k); if (had) return had; let why; for (const [u, cache] of [[url(p), 'no-cache'], [k, 'reload']]) { // the second try steps around a stale copy in the browser or on the host's servers
+    const r = await fetch(u, { cache }); if (!r.ok) { why = p + ' ' + r.status; continue; } if (await digest(p, await r.clone().arrayBuffer()) === FILES[p]) { await c.put(k, r.clone()); return r; } why = 'bad hash ' + p; }
+  throw new Error(why); }
 self.addEventListener('install', e => e.waitUntil((async () => { const q = Object.keys(FILES); let i = 0; await Promise.all(Array.from({ length: 5 }, async () => { while (i < q.length) await get(q[i++]); })); if (!self.registration.active) await self.skipWaiting(); })()));
 self.addEventListener('activate', e => e.waitUntil((async () => { const c = await caches.open(C), keep = new Set(Object.keys(FILES).map(keyOf)); for (const r of await c.keys()) if (!keep.has(r.url)) await c.delete(r); await self.clients.claim(); })()));
 self.addEventListener('message', e => { if (e.data === 'go') self.skipWaiting(); });

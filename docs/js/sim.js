@@ -1,7 +1,7 @@
 // The whole race as a simulation. Pure: no DOM. Renderer and sound read `events`.
 import { rng, clamp, wrapPi } from './rng.js';
 import { makeCar, stepCar, rollBody, predict, topSpeed, G } from './car.js';
-import { carById, weaponById, partsOf, WEAPONS, MISSILE, PIERCE, CARS, MODES, RIVALS, SLOT, SURFACE, purse } from './data.js';
+import { carById, weaponById, partsOf, WEAPONS, MISSILE, PIERCE, CARS, MODES, RIVALS, SLOT, SURFACE, purse, lootOf, bossLook } from './data.js';
 export const DT = 1 / 120;
 export const carStats = (carId, up, wheel, parts) => { const s = partsOf(carId, up, wheel, parts); s.vmax = topSpeed(s); return s; };
 // Firepower: a bigger charge gives a slightly heavier shell a higher speed; the energy on target follows.
@@ -9,7 +9,7 @@ export const gunOf = (id, lvl = 0) => { const w = weaponById(id); return { ...w,
 export function createRace(o) { // {track, mode, tier, seed, player:{car,up,wheel,weapon,items,name}, boss, assist}
   const R = rng(o.seed || 1), t = o.track, mode = MODES[o.mode] || MODES.race;
   const ps = carStats(o.player.car, o.player.up, o.player.wheel, o.player.parts); t.reset && t.reset();
-  const S = { t, time: 0, clock: 0, phase: 'grid', cars: [], shots: [], events: [], crates: t.crates.map(c => ({ ...c, on: true })), hazards: t.hazards.map(h => ({ ...h, on: true })), player: null, cash: 0, kills: 0, done: false, mode: o.mode, tier: o.tier, order: [], target: null, lock: 0, missiles: o.player.items?.missiles && !mode.bare ? 5 : 0, wrecks: 0, slot: null, slots: [], bare: !!mode.bare, broke: t.decks.filter(d => d.tiles), loose: [], slicks: [], timber: t.decks.filter(d => d.k === 'wood' && d.tiles), hook: null };
+  const S = { t, time: 0, clock: 0, phase: 'grid', cars: [], shots: [], events: [], crates: t.crates.map(c => ({ ...c, on: true })), hazards: t.hazards.map(h => ({ ...h, on: true })), player: null, cash: 0, loot: 0, haul: { s: [0, 0], m: [0, 0], l: [0, 0] }, convoy: !!mode.convoy, kills: 0, done: false, mode: o.mode, tier: o.tier, order: [], target: null, lock: 0, missiles: o.player.items?.missiles && !mode.bare ? 5 : 0, wrecks: 0, slot: null, slots: [], bare: !!mode.bare, broke: t.decks.filter(d => d.tiles), loose: [], slicks: [], timber: t.decks.filter(d => d.k === 'wood' && d.tiles), hook: null };
   const ev = (type, car, v) => S.events.push({ type, car, v, x: car ? car.x : 0, y: car ? car.y : 0 });
   const names = RIVALS.slice(); for (let i = names.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [names[i], names[j]] = [names[j], names[i]]; }
   // Rivals drive real cars from the same garage. Which car, and how many upgrade steps, is picked so that its
@@ -21,21 +21,22 @@ export function createRace(o) { // {track, mode, tier, seed, player:{car,up,whee
   for (let i = 0; i < 8; i++) {
     const me = i === 7, boss = !me && o.boss && i === 0; let car, st;
     if (me) { car = makeCar(carById(o.player.car), { ...ps }); car.name = o.player.name; car.weapon = gunOf(mode.gun || o.player.weapon, o.player.gun); car.assist = o.assist ? 1 : .35; }
+    else if (mode.convoy) { const spec = carById(mode.convoy[i]), want = aim + [0, -60, 30, 45][o.tier] + 60 * (1 - i / 6) + R() * 20; st = tuned(spec.id, want); st.hull *= 1.3 + .3 * o.tier; car = makeCar(spec, st); car.easy = clamp(want / st.vmax, .75, 1); car.name = names[i]; car.weapon = gunOf({ s: 'rivet', m: 'scatter', l: o.tier > 1 ? 'thumper' : 'scatter' }[spec.size], gl); car.soft = [0, .3, .45, .6][o.tier]; car.skill = .05; car.ai = { t: 0, shoot: 5 + R() * 5, burst: 0, plan: false, nos: 6 + R() * 6 }; car.tint = 0; car.cash = lootOf(spec, o.tier, o.progress || 0); }
     else { const want = aim + (boss ? 45 - 13 * worn : (o.tier < 2 ? -85 : -40) + 55 * (1 - i / 6)) + R() * 20; let id = boss ? o.boss.car : pool[Math.floor(R() * pool.length)]; st = tuned(id, want); if (!boss && !mode.cars && st.vmax < want - 70) { id = pool[pool.length - 1]; st = tuned(id, want); }
-      st.hull *= boss ? 3 * (1 - .05 * worn) : 1.9 + .12 * o.tier; /* raiders weld on plate */ car = makeCar(carById(id), st); car.easy = clamp(want / st.vmax, .75, 1); car.name = boss ? o.boss.id : names[i]; car.boss = boss; car.trick = boss ? { k: o.boss.trick || (o.boss.hook ? 'chain' : ''), cd: 8 } : null; car.weapon = gunOf(mode.gun || (boss ? o.boss.weapon : WEAPONS[Math.floor(R() * Math.min(4, 1 + o.tier))].id), gl); car.soft = [0, .4, .6, .8][o.tier] * (boss ? 1.3 * (1 - .05 * worn) : 1); car.skill = clamp(.05 + .27 * o.tier + (boss ? .2 : 0) + R() * .15, 0, 1); car.ai = { t: 0, shoot: boss ? 7 : 5 + R() * 5, burst: 0, plan: false, nos: 6 + R() * 6 }; car.tint = Math.floor(R() * 3); }
-    car.me = me; car.i = i; car.x = (7 - i) * 250 - 1950; car.y = t.gy(car.x) - car.spec.h - car.spec.r - 2; car.hold = true; car.ammo = me ? Math.round(car.weapon.ammo * ps.ammo) : 1e9; car.cd = 0; car.px = car.x; car.py = car.y; car.rank = i + 1; car.nos = 0; car.n2o = me ? !!o.player.items?.n2o : !!mode.nitro; if (mode.nitro) car.n2o = true; S.cars.push(car); if (me) S.player = car;
+      st.hull *= boss ? 3 * (1 - .05 * worn) : 1.9 + .12 * o.tier; /* raiders weld on plate */ car = makeCar(carById(id), st); car.easy = clamp(want / st.vmax, .75, 1); car.name = boss ? o.boss.id : names[i]; car.boss = boss; if (boss && o.boss.color) car.look = bossLook(o.boss); car.trick = boss ? { k: o.boss.trick || (o.boss.hook ? 'chain' : ''), cd: 8 } : null; car.weapon = gunOf(mode.gun || (boss ? o.boss.weapon : WEAPONS[Math.floor(R() * Math.min(4, 1 + o.tier))].id), gl); car.soft = [0, .4, .6, .8][o.tier] * (boss ? 1.3 * (1 - .05 * worn) : 1); car.skill = clamp(.05 + .27 * o.tier + (boss ? .2 : 0) + R() * .15, 0, 1); car.ai = { t: 0, shoot: boss ? 7 : 5 + R() * 5, burst: 0, plan: false, nos: 6 + R() * 6 }; car.tint = Math.floor(R() * 3); }
+    car.me = me; car.i = i; car.x = (7 - i) * (mode.convoy ? 285 : 250) - (mode.convoy ? 2195 : 1950); car.y = t.gy(car.x) - car.spec.h - car.spec.r - 2; car.hold = true; car.ammo = me ? Math.round(car.weapon.ammo * ps.ammo) : 1e9; car.cd = 0; car.px = car.x; car.py = car.y; car.rank = i + 1; car.nos = 0; car.n2o = me ? !!o.player.items?.n2o : !!mode.nitro; if (mode.nitro) car.n2o = true; S.cars.push(car); if (me) S.player = car;
   }
   if (o.player.items?.shield) S.player.life = 400; // the shield is extra life, drained like normal life
   // hurt takes energy. The hull has absorbed all it can at 0% life.
   const hurt = (c, E, by, why) => { if (!c.alive || c.inv > 0 || c.finish) return; const sh = c.life > 100, d = E / c.st.hull * 100; c.life -= d; if (why !== 'burn') ev(sh ? 'shield' : 'hurt', c, d); if (c.life <= 0) kill(c, by, why); };
-  const kill = (c, by, why) => { if (!c.alive || c.finish) return; c.life = 0; c.alive = false; c.dead = 1.1; c.nos = 0; c.burn = 0; c.wrecks = (c.wrecks || 0) + 1; ev('boom', c); if (S.hook && (S.hook.a === c || S.hook.b === c)) S.hook = null; if (c.me) S.wrecks++; if (by && by.me && c !== by) { S.kills++; ev('kill', c); } else if (c.me && by && by !== c) ev('killed', c); blast(c.x, c.y, 1.1e5, by, c); };
+  const kill = (c, by, why) => { if (!c.alive || c.finish) return; c.life = 0; c.alive = false; c.dead = 1.1; c.nos = 0; c.burn = 0; c.wrecks = (c.wrecks || 0) + 1; ev('boom', c); if (S.hook && (S.hook.a === c || S.hook.b === c)) S.hook = null; if (c.me) S.wrecks++; if (by && by.me && c !== by) { S.kills++; if (c.cash) { const h = S.haul[c.spec.size]; h[0]++; h[1] += c.cash; S.loot += c.cash; ev('loot', c, c.cash); c.cash = 0; c.robbed = true; } else ev('kill', c); } else if (c.me && by && by !== c) ev('killed', c); blast(c.x, c.y, 1.1e5, by, c); };
   // A blast is a pressure wave: energy and push fall with distance; light cars fly further. It also shatters timber.
   const blast = (x, y, q, by, skip) => { for (const c of S.cars) { if (c === skip || c === by || !c.alive || c.finish) continue; const dx = c.x - x, dy = c.y - y - 18, d = Math.hypot(dx, dy) || 1, k = 1 / (1 + (d / 105) ** 2.4); if (k < .03) continue; const J = q * k * 7.5e-4 / c.st.m, side = (dx * Math.sin(c.a) - dy * Math.cos(c.a)) / d; c.vx += dx / d * J; c.vy += Math.min(0, dy / d * J) - J * .55; c.w += clamp(-dx / d * J * .012 * (side || 1), -5, 5); hurt(c, q * k * (by && !by.me ? by.soft || 1 : 1), by, 'blast'); }
     for (const d of S.timber) if (x > d.x0 - 300 && x < d.x1 + 300) for (let i = 0; i < d.tiles.length; i++) { const p = d.tiles[i]; if (p.off || p.t) continue; const k = 1 / (1 + (Math.hypot((p.x0 + p.x1) / 2 - x, p.y - y) / 105) ** 2.4); if (q * k > 3.2e4) crack(d, i); } };
   // one broken plank takes the load off its neighbours, so the span between two posts goes one after another
   const crack = (d, i) => { const span = Math.floor((d.tiles[i].x0 - d.x0 - 700) / 900); d.tiles.forEach((p, j) => { if (!p.off && !p.t && Math.floor((p.x0 - d.x0 - 700) / 900) === span) { p.t = .001; p.at = .06 + Math.abs(j - i) * .045; } }); };
   const respawn = c => { const p = t.pits.find(p => c.x > p.x0 - 60 && c.x < p.x1 + 40); const sp = t.spires.find(q => c.x > q.x0 && c.x < q.x + 60); let x = p ? p.out : sp ? sp.out : c.x + 40; for (let i = 0; i < 60 && Math.abs(t.slope(x)) > .75; i++) x += 60; const a = t.slope(x); c.x = x; c.y = t.gy(x) - c.spec.h - c.spec.r - 60; c.a = c.pa = a; c.px = c.x; c.py = c.y; c.w = 0; c.vx = Math.cos(a) * 850; c.vy = Math.sin(a) * 850; c.stall = 0; c.life = 100; c.alive = true; c.inv = 2; c.tipT = c.roofT = c.stuckT = c.air = c.spin = 0; c.nos = .5; c.boostKind = 0; ev('spawn', c); };
-  const findTarget = (c, range) => { let b = null, bd = 1e9; for (const q of S.cars) { if (q === c || !q.alive || q.finish || q.inv > 0) continue; if (!c.me && !q.me && R() < .5) continue; const dx = q.x - c.x, d = Math.hypot(dx, q.y - c.y) * (dx < 0 ? 1.7 : 1); if (d < range && d < bd) { bd = d; b = q; } } return b; };
+  const findTarget = (c, range) => { let b = null, bd = 1e9; for (const q of S.cars) { if (q === c || !q.alive || q.finish || q.inv > 0) continue; if (!c.me && !q.me && R() < .5) continue; const dx = q.x - c.x, d = Math.hypot(dx, q.y - c.y) * (dx < 0 ? 1.7 : 1) * (c.me && q.robbed ? 1.8 : 1); if (d < range && d < bd) { bd = d; b = q; } } return b; };
   // Shots leave at muzzle speed on top of the shooter's own speed. The shooter feels the recoil.
   const fire = (c, tg) => {
     const w = c.weapon; c.cd = w.cd; if (c.me) c.ammo--; const oy = c.y - 22;
@@ -99,7 +100,7 @@ export function createRace(o) { // {track, mode, tier, seed, player:{car,up,whee
         if (type === 'flip') { c.nos = Math.min(6, c.nos + (.45 + .5 * v) * c.st.nosT); if (c.boostKind !== 1 || c.nos < 2) c.boostKind = 0; ev('flip', c, v); } // every landed flip refills the bottle
         else if (type === 'land') ev('land', c, v);
         else if (type === 'loop') ev('loop', c);
-        else if (type === 'crash') { const E = Math.max(0, v - 1.6e4); if (E > 0) { ev(v > 6e4 ? 'roof' : 'land', c, 560); hurt(c, E * (c.me ? 1 : .7), null, 'crash'); } for (const d of S.timber) if (v > 9e4 && c.x > d.x0 && c.x < d.x1) { const i = d.tiles.findIndex(p => c.x < p.x1); if (i >= 0 && Math.abs(d.tiles[i].y - c.y) < 90) crack(d, i); } }
+        else if (type === 'crash') { const E = Math.max(0, v - 1.6e4); if (E > 0) { ev(v > 6e4 ? 'roof' : 'land', c, 560); hurt(c, E * (c.me ? 1 : c.spec.size ? .3 : .7), null, 'crash') /* trucks ride on long, soft springs */; } for (const d of S.timber) if (v > 9e4 && c.x > d.x0 && c.x < d.x1) { const i = d.tiles.findIndex(p => c.x < p.x1); if (i >= 0 && Math.abs(d.tiles[i].y - c.y) < 90) crack(d, i); } }
         else if (type === 'wreck') kill(c, null);
       });
       if (!isFinite(c.x + c.y)) { c.x = c.px; c.y = c.py; c.vx = c.vy = c.w = 0; kill(c); }
@@ -121,7 +122,7 @@ export function createRace(o) { // {track, mode, tier, seed, player:{car,up,whee
       s.x += s.vx * dt; s.y += s.vy * dt; let gone = s.life <= 0;
       if (!gone && s.by.me) for (let j = S.loose.length - 1; j >= 0; j--) { const b = S.loose[j]; if (!b.slick && Math.hypot(b.x - (s.x + s.px) / 2, b.y - (s.y + s.py) / 2) < b.r + 34) { pop(j); gone = true; break; } }
       if (!gone) for (const c of S.cars) { if (c === s.by || !c.alive || c.finish) continue; // swept test
-        const ex = s.x - s.px, ey = s.y - s.py, l2 = ex * ex + ey * ey || 1, u = clamp(((c.x - s.px) * ex + (c.y - s.py) * ey) / l2, 0, 1); if (Math.hypot(s.px + ex * u - c.x, s.py + ey * u - c.y) < 50) { if (!s.by.me && !c.me && R() < .4) continue; s.x = clamp(s.x, c.x - 60, c.x + 60); s.y = clamp(s.y, c.y - 45, c.y + 30); hit(s, c); gone = true; break; } }
+        const ex = s.x - s.px, ey = s.y - s.py, l2 = ex * ex + ey * ey || 1, u = clamp(((c.x - s.px) * ex + (c.y - s.py) * ey) / l2, 0, 1); if (Math.hypot(s.px + ex * u - c.x, s.py + ey * u - c.y) < Math.max(50, c.spec.wb * .85)) { if (!s.by.me && !c.me && R() < .4) continue; s.x = clamp(s.x, c.x - 60, c.x + 60); s.y = clamp(s.y, c.y - 45, c.y + 30); hit(s, c); gone = true; break; } }
       if (gone) S.shots.splice(i, 1);
     }
     if (S.phase === 'race' && (S.tt = (S.tt || 0) + 1) % 10 === 0) {
@@ -135,6 +136,6 @@ export function createRace(o) { // {track, mode, tier, seed, player:{car,up,whee
 }
 const carIndex = id => Math.max(0, CARS.findIndex(c => c.id === id));
 export function rewards(S, { tier, mode }, bosses = 0) {
-  const place = S.standings().findIndex(q => q.me) + 1, pay = purse(place, tier, mode, bosses);
-  return { place, pay, kills: S.kills, killPay: S.kills * 100, flips: S.player.flips, flipPay: S.player.flips * 10, cash: S.cash, total: pay + S.kills * 100 + S.player.flips * 10 + S.cash, time: S.player.finish };
+  const place = S.standings().findIndex(q => q.me) + 1, pay = S.convoy ? 0 : purse(place, tier, mode, bosses), killPay = S.convoy ? 0 : S.kills * 100;
+  return { place, pay, kills: S.kills, killPay, loot: S.loot, haul: S.haul, flips: S.player.flips, flipPay: S.player.flips * 10, cash: S.cash, total: pay + killPay + S.loot + S.player.flips * 10 + S.cash, time: S.player.finish };
 }
