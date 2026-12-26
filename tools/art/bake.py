@@ -8,7 +8,7 @@ class H(http.server.SimpleHTTPRequestHandler):
     def translate_path(s, p): return super().translate_path(p.replace('/f/', '/docs/fonts/'))
     def log_message(s, *a): pass
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
-jobs = sys.argv[1:] or ['env:canyon', 'env:frost', 'env:city', 'env:dunes', 'cars', 'bits', 'boss', 'icon']
+jobs = sys.argv[1:] or ['env:canyon', 'env:frost', 'env:city', 'env:dunes', 'cars', 'bits', 'boss', 'icon', 'v11']
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get('CHROME') or None); pg = b.new_page(); pg.on('pageerror', lambda e: print('ERR', e)); pg.on('console', lambda m: print(m.text))
     pg.goto(f'http://127.0.0.1:{srv.server_port}/tools/art/bake.html'); pg.wait_for_function('window.ready', timeout=20000)

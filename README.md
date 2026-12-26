@@ -19,7 +19,11 @@ Any edit inside `docs` needs a build, or phones with a saved copy will ignore it
 | --- | --- |
 | `docs/js/data.js` | cars, weapons, tracks, bosses, prices |
 | `docs/js/track.js`, `car.js`, `sim.js` | road generator, physics, whole race. Pure code, tested with Node |
+| `docs/js/cam.js` | race camera: zoom and position by speed |
 | `docs/js/render.js` | draws the race |
+| `docs/js/body.js`, `ink.js` | cars, wheels, parts, stripes and decals, drawn live so paint works |
+| `docs/js/friend.js` | friend codes, no server |
+| `tests/feel.mjs` | `node tests/feel.mjs` compares the driving with the measured target numbers |
 | `docs/js/main.js`, `ui.js` | screens and helpers |
 | `docs/js/tg.js` | the only file that talks to Telegram |
 | `docs/js/ads.js`, `config.js` | the only file that knows ad networks, and its settings |

@@ -1,20 +1,22 @@
 // Player state: limits, validation, saving, cloud copy.
-import { CARS, WEAPONS, WHEELS, UPGRADES, TRACKS, MODES, BOSSES } from './data.js';
+import { CARS, WEAPONS, WHEELS, UPGRADES, TRACKS, MODES, BOSSES, STRIPES, DECALS, carById } from './data.js';
+import { validCode } from './friend.js';
 import { rng } from './rng.js';
-export const SAVE_V = 1;
+export const SAVE_V = 2; // 2: tracks were rebuilt in 1.1, so times from version 1 are dropped
 const num = (v, d, a, b) => { v = +v; return isFinite(v) ? Math.min(b, Math.max(a, Math.round(v))) : d; };
 const bool = (v, d) => typeof v === 'boolean' ? v : d;
-export const fresh = () => ({ v: SAVE_V, bolts: 1500, cores: 30, car: 'mudlark', cars: { mudlark: { gun: 0, engine: 0, nitro: 0, armor: 0 } }, weapon: 'rivet', weapons: ['rivet'], wheel: 'stock', wheels: ['stock'], boss: 0, wins: BOSSES[0].wins, records: {}, stats: { races: 0, wins: 0, flips: 0, kills: 0, earned: 0 }, events: [], day: '', streak: 0, crate: false, tasks: [], free: {}, set: { sfx: true, music: true, buzz: true, assist: true, lang: '' }, seen: {}, ad: { day: '', n: 0, grace: 0, breaks: 0, last: 0, reward: 0, since: 0 }, hold: 0, first: 0, at: 0 });
+export const fresh = () => ({ v: SAVE_V, bolts: 1500, cores: 30, car: 'mudlark', cars: { mudlark: { gun: 0, engine: 0, nitro: 0, armor: 0 } }, looks: {}, friend: '', thanks: [], weapon: 'rivet', weapons: ['rivet'], wheel: 'stock', wheels: ['stock'], boss: 0, wins: BOSSES[0].wins, records: {}, stats: { races: 0, wins: 0, flips: 0, kills: 0, earned: 0 }, events: [], day: '', streak: 0, crate: false, tasks: [], free: {}, set: { sfx: true, music: true, buzz: true, assist: true, lang: '' }, seen: {}, ad: { day: '', n: 0, grace: 0, breaks: 0, last: 0, reward: 0, since: 0 }, hold: 0, first: 0, at: 0 });
 // Everything read back is rebuilt field by field. Unknown or impossible values are dropped.
 export function sanitize(o) {
   const s = fresh(); if (!o || typeof o !== 'object') return s; const M = 1e9;
   s.bolts = num(o.bolts, s.bolts, 0, M); s.cores = num(o.cores, s.cores, 0, 1e7); s.boss = num(o.boss, 0, 0, 1500);
-  for (const c of CARS) { const q = o.cars && o.cars[c.id]; if (q && typeof q === 'object') { s.cars[c.id] = {}; for (const k in UPGRADES) s.cars[c.id][k] = num(q[k], 0, 0, UPGRADES[k].max); } }
+  for (const c of CARS) { const q = o.cars && o.cars[c.id]; if (q && typeof q === 'object') { s.cars[c.id] = {}; for (const k in UPGRADES) s.cars[c.id][k] = num(q[k], 0, 0, c.up[k]); s.looks[c.id] = cleanLook(c, o.looks && o.looks[c.id]); } }
+  s.looks.mudlark = s.looks.mudlark || cleanLook(CARS[0]); s.friend = validCode(o.friend); s.thanks = Array.isArray(o.thanks) ? [...new Set(o.thanks.map(validCode).filter(Boolean))].slice(0, 40) : [];
   if (typeof o.car === 'string' && Object.hasOwn(s.cars, o.car)) s.car = o.car;
   const list = (v, all) => all.filter((x, i) => i === 0 || (Array.isArray(v) && v.includes(x.id))).map(x => x.id);
   s.weapons = list(o.weapons, WEAPONS); s.wheels = list(o.wheels, WHEELS); if (s.weapons.includes(o.weapon)) s.weapon = o.weapon; if (s.wheels.includes(o.wheel)) s.wheel = o.wheel;
   s.wins = num(o.wins, bossAt(s.boss).wins, 0, 6);
-  for (const t of TRACKS) { const r = o.records && o.records[t.id]; if (r) s.records[t.id] = num(r, 0, 1000, 6e5); }
+  if (o.v >= 2) for (const t of TRACKS) { const r = o.records && o.records[t.id]; if (r) s.records[t.id] = num(r, 0, 1000, 6e5); }
   for (const k in s.stats) s.stats[k] = num(o.stats && o.stats[k], 0, 0, M);
   if (Array.isArray(o.events)) s.events = o.events.slice(0, 5).filter(e => e && TRACKS.some(t => t.id === e.track) && Object.hasOwn(MODES, e.mode)).map(e => ({ track: e.track, mode: e.mode, tier: num(e.tier, 1, 1, 3), seed: num(e.seed, 1, 0, 1e9) }));
   s.day = /^\d{4}-\d\d-\d\d$/.test(o.day) ? o.day : ''; s.streak = num(o.streak, 0, 0, 9999); s.crate = bool(o.crate, false);
@@ -25,6 +27,10 @@ export function sanitize(o) {
   for (const k in s.ad) s.ad[k] = k === 'day' ? (/^\d{4}-\d\d-\d\d$/.test(o.ad?.day) ? o.ad.day : '') : num(o.ad && o.ad[k], 0, 0, 4e12);
   s.hold = num(o.hold, 0, 0, 30); s.first = num(o.first, 0, 0, 4e12); s.at = num(o.at, 0, 0, 4e12); return s;
 }
+const hexed = (v, d) => /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : d;
+// one look per car: paint, stripe, decal and parts. `own` lists what was bought: p:part s:stripe d:decal
+export function cleanLook(c, l) { l = l && typeof l === 'object' ? l : {}; const all = [...c.parts.map(p => 'p:' + p), ...STRIPES.slice(1).map(p => 's:' + p), ...DECALS.slice(1).map(p => 'd:' + p)], own = all.filter(x => Array.isArray(l.own) && l.own.includes(x)); return { col: hexed(l.col, ''), scol: hexed(l.scol, '#fff3dc'), stripe: own.includes('s:' + l.stripe) ? l.stripe : 'none', decal: own.includes('d:' + l.decal) ? l.decal : 'none', on: c.parts.filter(p => own.includes('p:' + p) && Array.isArray(l.on) && l.on.includes(p)), own }; }
+export const lookOf = id => S.looks[id] || cleanLook(carById(id));
 export const bossAt = n => BOSSES[n % BOSSES.length];
 export const TASKS = { flips: [20, 35, 50], kills: [6, 10, 15], wins: [1, 2, 3], races: [3, 4, 5], crates: [8, 12, 18] };
 export const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -35,7 +41,7 @@ export function load(id, cloudApi, full) { key = 'fw1' + (id ? '_' + id : ''); c
 export function save() { S.at = Date.now(); const j = JSON.stringify(S); try { const old = localStorage.getItem(key); if (old) localStorage.setItem(key + 'b', old); localStorage.setItem(key, j); } catch { onFull && onFull(); } if (cloud && j.length < 4000) { clearTimeout(ct); ct = setTimeout(() => cloud.cloudSet(key, j), 1500); } }
 export async function pull() { if (!cloud) return false; const j = await cloud.cloudGet(key); if (!j) return false; try { const r = sanitize(JSON.parse(j)); if (r.stats.races > S.stats.races) { S = merge(r, S); roll(); save(); return true; } } catch { } return false; }
 // Totals never go backwards, unlocks are joined.
-export function merge(a, b) { const r = sanitize(a); for (const c in b.cars) { r.cars[c] = r.cars[c] || {}; for (const k in UPGRADES) r.cars[c][k] = Math.max(r.cars[c][k] || 0, b.cars[c][k] || 0); } r.weapons = [...new Set([...r.weapons, ...b.weapons])]; r.wheels = [...new Set([...r.wheels, ...b.wheels])]; for (const t in b.records) r.records[t] = Math.min(r.records[t] || 1e9, b.records[t]); for (const k in r.stats) r.stats[k] = Math.max(r.stats[k], b.stats[k]); if (b.boss > r.boss) { r.boss = b.boss; r.wins = b.wins; } r.set = b.set; return sanitize(r); }
+export function merge(a, b) { const r = sanitize(a); for (const c in b.cars) { r.cars[c] = r.cars[c] || {}; for (const k in UPGRADES) r.cars[c][k] = Math.max(r.cars[c][k] || 0, b.cars[c][k] || 0); } for (const c in b.looks) { const l = b.looks[c]; r.looks[c] = { ...(l.own.length >= (r.looks[c]?.own.length || 0) ? l : r.looks[c]), own: [...new Set([...(r.looks[c]?.own || []), ...l.own])] }; } r.friend = r.friend || b.friend; r.thanks = [...new Set([...r.thanks, ...b.thanks])]; r.weapons = [...new Set([...r.weapons, ...b.weapons])]; r.wheels = [...new Set([...r.wheels, ...b.wheels])]; for (const t in b.records) r.records[t] = Math.min(r.records[t] || 1e9, b.records[t]); for (const k in r.stats) r.stats[k] = Math.max(r.stats[k], b.stats[k]); if (b.boss > r.boss) { r.boss = b.boss; r.wins = b.wins; } r.set = b.set; return sanitize(r); }
 export function wipe() { clearTimeout(ct); try { localStorage.removeItem(key); localStorage.removeItem(key + 'b'); } catch { } cloud && cloud.cloudDel(key); S = fresh(); S.first = Date.now(); roll(); newEvents(); }
 export function roll() { const t = today(); if (S.day !== t) { const gap = S.day ? dayNo(t) - dayNo(S.day) : 1; S.streak = gap === 1 ? S.streak + 1 : 1; S.day = t; S.crate = false; S.free = {}; const R = rng(dayNo(t) * 31 + S.stats.races), ks = Object.keys(TASKS).sort(() => R() - .5).slice(0, 3), lv = S.stats.races < 10 ? 0 : S.stats.races < 40 ? 1 : 2; S.tasks = ks.map(k => ({ k, n: TASKS[k][lv], have: 0, got: false })); } if (!S.events.length) newEvents(); }
 export function newEvents() { const R = rng((Date.now() ^ (S.stats.races * 7919)) >>> 0), pick = a => a[Math.floor(R() * a.length)], early = S.stats.races < 3, top = S.stats.races < 8 ? 2 : 3; const used = new Set(), ev = []; const sp = Object.keys(MODES).filter(m => m !== 'race');
