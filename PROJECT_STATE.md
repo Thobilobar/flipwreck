@@ -1,6 +1,6 @@
 # Project state (public-safe)
 
-**Version** 1.4.0, 26 December 2026. Live: https://thobilobar.github.io/flipwreck/ - bot: https://t.me/FlipwreckGameBot
+**Version** 1.5.0, 26 December 2026. Live: https://thobilobar.github.io/flipwreck/ - bot: https://t.me/FlipwreckGameBot
 
 ## Decisions
 - Name Flipwreck: quick web search found no racing game with it. No trademark search was done.
@@ -11,6 +11,15 @@
 - Saves are plain JSON, validated field by field, with a backup copy and a Telegram cloud copy. Not encrypted: there is nothing of value to protect.
 - Languages: en, ru, pt, es, id, hi. Machine-written; need a native speaker's look. Car, track, driver and boss names stay in English.
 - Results show the 8 racers of that race, not a world ranking.
+
+## 1.5.0: full audit
+Method: all game code read except the two files that only draw car art (body.js, ink.js); every screen measured in 6 languages x 7 sizes; random-tap robots; storage, picture, interruption, midnight and memory tests; whole careers simulated from first race to second lap; selected frames compared with the reference recordings, plus the measurements taken from them earlier.
+- Fixed: boss 12 could stun-lock the player (coil gun). After a stall the ignition is safe for 3 s. Rewards are saved at the finish line, not 3.4 s later. Double taps no longer stack or close windows. The daily crate and shop renew when midnight passes with the game open. Clipped labels in all languages. Cars could drop off the end of the road after the finish.
+- Balance: every lost duel wears the boss's car (up to 12 times). Fame: +5% prize money per beaten boss. Simulated careers: ladder done in about 130-190 races, every car bought during the second lap.
+- Feel: world clouds, birds and wind streaks show real speed in flight; one-piece flame trails; lamps and headlights in caves; slim scenery passes in front of the camera; the body rattles with engine and road; heavy cars stop spinning sooner after release.
+- Sound: distance, landing force, wind, a rising tick for every full turn in the air.
+- Pause: restart, sound switches, soft restart. "Again" after a lost boss race. Hints teach that flips refill nitro and that roofs are fatal.
+- Drawing: same smoke on 60 and 120 Hz, no drawing while paused, resolution can recover; slowest frames about a quarter cheaper than 1.4.
 
 ## 1.4.0: nitro carries forward and up
 - Owner's request: a boosted climb must also move the car forward. Nitro is now a jet as well: off the road it pushes along the nose (`jet()` in `car.js`), stronger on light cars, always weaker than gravity. Boosted needle hill, nose held at the launch angle: about 2,900 units forward at the top instead of 730 (Jackal, engine 2, nitro 2).

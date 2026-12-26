@@ -88,6 +88,8 @@ export const MODES = {
 };
 export const PLACE_PAY = [5000, 3000, 2000, 1200, 800, 500, 300, 200];
 export const TIER_PAY = [0, .55, .85, 1.25];
+// Prize for a place. Fame: every beaten boss raises the prize money by 5%.
+export const FAME = .05, purse = (place, tier, mode, bosses = 0) => mode === 'jackpot' && place > 1 ? 0 : Math.round(PLACE_PAY[place - 1] * TIER_PAY[tier] * (MODES[mode] || MODES.race).pay * (1 + FAME * Math.min(40, bosses)) / 10) * 10;
 
 // Boss ladder: 5 crews of 3.
 export const CREWS = [

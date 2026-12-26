@@ -291,5 +291,11 @@ export default {
  "ci.gridlock": "Lampu padam, jadi kami buat aturan sendiri. Semua jalan di sini berbayar, dan kamu menunggak.",
  "ci.dustmoth": "Kami tidur seharian dan mengejar apa pun yang berkilau. Malam ini, kamu.",
  "ci.nullcrew": "Tanpa nama. Tanpa wajah. Tak ada garis finis yang kau capai lebih dulu. Pesan selesai.",
- "onward": "Lanjut"
+ "onward": "Lanjut",
+ "fame": "tenar +{n}%",
+ "worn": "Mobilnya masih penyok sejak duel terakhir.",
+ "tip13": "Kalahkan bos. Tiap bos menaikkan hadiah uangmu.",
+ "hFlip": "Salto yang mendarat mengisi nitro. Makin banyak, makin lama!",
+ "hRoof": "Mendarat dengan roda. Mobil terbalik pasti hancur.",
+ "restart": "Ulangi"
 };

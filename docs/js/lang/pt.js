@@ -291,5 +291,11 @@ export default {
  "ci.gridlock": "As luzes se apagaram, então fizemos nossas regras. Toda rua aqui tem pedágio, e o seu está atrasado.",
  "ci.dustmoth": "Dormimos o dia todo e seguimos tudo que brilha. Hoje é você.",
  "ci.nullcrew": "Sem nomes. Sem rostos. Nenhuma chegada que você cruze antes de nós. Fim da mensagem.",
- "onward": "Avançar"
+ "onward": "Avançar",
+ "fame": "fama +{n}%",
+ "worn": "O carro ainda tem as marcas da última vez.",
+ "tip13": "Vença chefes. Cada um aumenta seus prêmios.",
+ "hFlip": "Giros completos enchem o nitro. Mais giros, mais impulso!",
+ "hRoof": "Caia sobre as rodas. Carro de teto no chão já era.",
+ "restart": "Recomeçar"
 };

@@ -87,7 +87,7 @@ export function stepCar(c, t, dt, ev) {
     c.w += c.inTurn * 5 * dt; if (wheels === 1) c.w *= Math.exp(-1.5 * dt); c.hit = 0;
   } else { // gyro against air: spin settles where torque and air resistance balance, sooner for a light car
     c.air += dt; let T = c.inTurn * st.turn * ROLL; if (!c.inTurn && c.assist && c.air > .1) { const e = wrapPi((c.landA ?? 0) - c.a); if (Math.abs(e) < 1.25) T = clamp(e * 2.4, -1.4, 1.4) * ROLL * c.assist; }
-    c.w += (T - c.w * (c.inTurn ? ROLL : 4.5)) / st.J * dt; c.spin += c.w * dt;
+    c.w += (T - c.w * (c.inTurn ? ROLL : 6.5)) / st.J * dt; c.spin += c.w * dt;
   }
   c.w = clamp(c.w, -14, 14);
   if (body && !wheels) { c.roofT += dt; if (roof && c.roofT > .45 || c.roofT > 1.2) { c.roofT = 0; ev('wreck', 1); } } else if (wheels) c.roofT = 0;

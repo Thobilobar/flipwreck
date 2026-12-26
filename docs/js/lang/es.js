@@ -291,5 +291,11 @@ export default {
  "ci.gridlock": "Las luces se apagaron y pusimos nuestras reglas. Aquí cada calle tiene peaje, y tú vas con retraso.",
  "ci.dustmoth": "Dormimos de día y vamos hacia todo lo que brilla. Esta noche eres tú.",
  "ci.nullcrew": "Sin nombres. Sin caras. Ninguna meta a la que llegues antes. Fin del mensaje.",
- "onward": "Seguir"
+ "onward": "Seguir",
+ "fame": "fama +{n}%",
+ "worn": "Su coche aún lleva las abolladuras de la última vez.",
+ "tip13": "Vence a los jefes. Cada uno sube tus premios.",
+ "hFlip": "Los giros completos cargan nitro. Más giros, más impulso.",
+ "hRoof": "Cae sobre las ruedas. Un coche boca abajo está perdido.",
+ "restart": "Reiniciar"
 };

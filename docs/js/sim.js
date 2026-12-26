@@ -1,7 +1,7 @@
 // The whole race as a simulation. Pure: no DOM. Renderer and sound read `events`.
 import { rng, clamp, wrapPi } from './rng.js';
 import { makeCar, stepCar, rollBody, predict, topSpeed, G } from './car.js';
-import { carById, weaponById, partsOf, WEAPONS, MISSILE, PIERCE, CARS, MODES, RIVALS, SLOT, SURFACE } from './data.js';
+import { carById, weaponById, partsOf, WEAPONS, MISSILE, PIERCE, CARS, MODES, RIVALS, SLOT, SURFACE, purse } from './data.js';
 export const DT = 1 / 120;
 export const carStats = (carId, up, wheel, parts) => { const s = partsOf(carId, up, wheel, parts); s.vmax = topSpeed(s); return s; };
 // Firepower: a bigger charge gives a slightly heavier shell a higher speed; the energy on target follows.
@@ -14,14 +14,15 @@ export function createRace(o) { // {track, mode, tier, seed, player:{car,up,whee
   const names = RIVALS.slice(); for (let i = names.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [names[i], names[j]] = [names[j], names[i]]; }
   // Rivals drive real cars from the same garage. Which car, and how many upgrade steps, is picked so that its
   // real top speed lands near a target: half your ladder progress, half your own car. After that only physics decides.
+  const worn = o.boss ? Math.min(12, o.tries || 0) : 0; // every lost duel leaves its marks on the boss's car as well
   const n = Math.min(14, o.progress || 0), ref = 1450 + 17 * n + 8 * (o.prestige || 0), aim = (o.progress == null ? ps.vmax : ref * .5 + ps.vmax * .5) + [0, -165, -75, -15][o.tier];
   const gl = clamp(Math.round((o.tier - 1) * 1.2 + n * .2), 0, 5), pool = mode.cars || CARS.slice(0, clamp(carIndex(o.player.car) + 3, 3, 8)).map(c => c.id);
   const tuned = (id, want) => { let best = null, bd = 1e9; for (let f = 0; f <= 8; f++) { const u = f / 8, c = carById(id), up = { engine: Math.round(c.bars.engine[1] * u), nitro: Math.round(c.bars.nitro[1] * u * .8), armor: Math.round(c.bars.armor[1] * u * .6) }, st = carStats(id, up), d = Math.abs(st.vmax - want); if (d < bd) { bd = d; best = st; } } return best; };
   for (let i = 0; i < 8; i++) {
     const me = i === 7, boss = !me && o.boss && i === 0; let car, st;
     if (me) { car = makeCar(carById(o.player.car), { ...ps }); car.name = o.player.name; car.weapon = gunOf(mode.gun || o.player.weapon, o.player.gun); car.assist = o.assist ? 1 : .35; }
-    else { const want = aim + (boss ? 45 : (o.tier < 2 ? -85 : -40) + 55 * (1 - i / 6)) + R() * 20; let id = boss ? o.boss.car : pool[Math.floor(R() * pool.length)]; st = tuned(id, want); if (!boss && !mode.cars && st.vmax < want - 70) { id = pool[pool.length - 1]; st = tuned(id, want); }
-      st.hull *= boss ? 3 : 1.9 + .12 * o.tier; /* raiders weld on plate */ car = makeCar(carById(id), st); car.easy = clamp(want / st.vmax, .75, 1); car.name = boss ? o.boss.id : names[i]; car.boss = boss; car.trick = boss ? { k: o.boss.trick || (o.boss.hook ? 'chain' : ''), cd: 8 } : null; car.weapon = gunOf(mode.gun || (boss ? o.boss.weapon : WEAPONS[Math.floor(R() * Math.min(4, 1 + o.tier))].id), gl); car.soft = [0, .4, .6, .8][o.tier] * (boss ? 1.3 : 1); car.skill = clamp(.05 + .27 * o.tier + (boss ? .2 : 0) + R() * .15, 0, 1); car.ai = { t: 0, shoot: boss ? 7 : 5 + R() * 5, burst: 0, plan: false, nos: 6 + R() * 6 }; car.tint = Math.floor(R() * 3); }
+    else { const want = aim + (boss ? 45 - 13 * worn : (o.tier < 2 ? -85 : -40) + 55 * (1 - i / 6)) + R() * 20; let id = boss ? o.boss.car : pool[Math.floor(R() * pool.length)]; st = tuned(id, want); if (!boss && !mode.cars && st.vmax < want - 70) { id = pool[pool.length - 1]; st = tuned(id, want); }
+      st.hull *= boss ? 3 * (1 - .05 * worn) : 1.9 + .12 * o.tier; /* raiders weld on plate */ car = makeCar(carById(id), st); car.easy = clamp(want / st.vmax, .75, 1); car.name = boss ? o.boss.id : names[i]; car.boss = boss; car.trick = boss ? { k: o.boss.trick || (o.boss.hook ? 'chain' : ''), cd: 8 } : null; car.weapon = gunOf(mode.gun || (boss ? o.boss.weapon : WEAPONS[Math.floor(R() * Math.min(4, 1 + o.tier))].id), gl); car.soft = [0, .4, .6, .8][o.tier] * (boss ? 1.3 * (1 - .05 * worn) : 1); car.skill = clamp(.05 + .27 * o.tier + (boss ? .2 : 0) + R() * .15, 0, 1); car.ai = { t: 0, shoot: boss ? 7 : 5 + R() * 5, burst: 0, plan: false, nos: 6 + R() * 6 }; car.tint = Math.floor(R() * 3); }
     car.me = me; car.i = i; car.x = (7 - i) * 250 - 1950; car.y = t.gy(car.x) - car.spec.h - car.spec.r - 2; car.hold = true; car.ammo = me ? Math.round(car.weapon.ammo * ps.ammo) : 1e9; car.cd = 0; car.px = car.x; car.py = car.y; car.rank = i + 1; car.nos = 0; car.n2o = me ? !!o.player.items?.n2o : !!mode.nitro; if (mode.nitro) car.n2o = true; S.cars.push(car); if (me) S.player = car;
   }
   if (o.player.items?.shield) S.player.life = 400; // the shield is extra life, drained like normal life
@@ -49,7 +50,7 @@ export function createRace(o) { // {track, mode, tier, seed, player:{car,up,whee
     hurt(c, .5 * w.mp * (rvx * rvx + rvy * rvy) * PIERCE * soft, s.by); ev('spark', c);
     if (w.q) blast(s.x, s.y + 24, w.q, s.by);
     if (w.heat && c.alive) { c.burn = Math.min(c.st.hull * .5, c.burn + w.heat * soft); c.burnBy = s.by; }
-    const zap = (q, k) => { hurt(q, w.zap * k * soft, s.by); if (q.alive) { q.stall = Math.max(q.stall, w.emp * k); ev('stall', q); } };
+    const zap = (q, k) => { hurt(q, w.zap * k * soft, s.by); if (q.alive && !(q.safe > 0)) { q.stall = w.emp * k; q.safe = q.stall + 3; ev('stall', q); } }; // an ignition that has just reset cannot be knocked out again at once
     if (w.zap) { zap(c, 1); let n = w.chain, from = c; for (const q of S.cars) if (n && q !== c && q !== s.by && q.alive && Math.hypot(q.x - from.x, q.y - from.y) < 560) { n--; zap(q, .55); S.events.push({ type: 'arc', x: from.x, y: from.y, x2: q.x, y2: q.y }); } }
   };
   const pop = i => { const b = S.loose[i]; S.loose.splice(i, 1); ev('blast', S.player); const e = S.events[S.events.length - 1]; e.x = b.x; e.y = b.y; blast(b.x, b.y + 14, b.q, null, null); };
@@ -86,7 +87,7 @@ export function createRace(o) { // {track, mode, tier, seed, player:{car,up,whee
     for (const c of S.cars) {
       c.brk = c.me || c.x < pl.x - 150; // only the player and the cars behind bring planks down
       if (!c.alive) { c.px = c.x; c.py = c.y; c.pa = c.a; c.dead -= dt; if (c.dead <= 0) respawn(c); continue; }
-      if (c.inv > 0) c.inv -= dt; if (c.cd > 0) c.cd -= dt;
+      if (c.inv > 0) c.inv -= dt; if (c.safe > 0) c.safe -= dt; if (c.cd > 0) c.cd -= dt;
       c.mu = road.grip; if (c.ground) { if (road.soft && !c.hold) { const v = Math.abs(c.vx) || 1; c.vx -= c.vx / v * Math.min(v, road.soft * dt); } for (const q of S.slicks) if (c.x > q.x0 && c.x < q.x1 && Math.abs(c.y - q.y) < 90) { c.mu *= .18; if (!c.boss) { c.burn = Math.min(c.st.hull * .3, c.burn + 1.1e5 * dt); c.burnBy = S.cars[0]; } } }
       for (const q of t.falls) if (c.x > q.x - q.w / 2 && c.x < q.x + q.w / 2 && c.y > q.y0 && c.y < q.y1) { c.vy += 1500 * dt; c.vx -= c.vx * .5 * dt; if (t.env === 'city') c.burn = Math.min(c.st.hull * .25, c.burn + 1.2e5 * dt); else c.burn = 0; if (!c.wet) { c.wet = 1; if (c.me) ev('wet', c); } } else if (c.wet && Math.abs(c.x - q.x) > q.w) c.wet = 0; // weight of the water presses down and puts fires out; city slag starts them
       if (c.burn > 0) { const q = Math.min(c.burn, dt * (2e4 + c.burn * .8)); c.burn -= q; hurt(c, q, c.burnBy, 'burn'); if (!c.alive) continue; } // slag cools as it eats
@@ -133,7 +134,7 @@ export function createRace(o) { // {track, mode, tier, seed, player:{car,up,whee
   return S;
 }
 const carIndex = id => Math.max(0, CARS.findIndex(c => c.id === id));
-export function rewards(S, { tier, mode }, PLACE_PAY, TIER_PAY) {
-  const place = S.standings().findIndex(q => q.me) + 1, m = MODES[mode] || MODES.race; let pay = Math.round(PLACE_PAY[place - 1] * TIER_PAY[tier] * m.pay / 10) * 10; if (mode === 'jackpot' && place > 1) pay = 0;
+export function rewards(S, { tier, mode }, bosses = 0) {
+  const place = S.standings().findIndex(q => q.me) + 1, pay = purse(place, tier, mode, bosses);
   return { place, pay, kills: S.kills, killPay: S.kills * 100, flips: S.player.flips, flipPay: S.player.flips * 10, cash: S.cash, total: pay + S.kills * 100 + S.player.flips * 10 + S.cash, time: S.player.finish };
 }

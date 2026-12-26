@@ -85,7 +85,7 @@ export function buildTrack(def) {
   }
   // water, slag or sand pouring over the road
   { let last = 6000; for (const h of hazards) if (h.x - last > 14000 && falls.length < 5) { falls.push({ x: h.x - 1500, w: rr(120, 230) }); last = h.x; } }
-  line(1700); const finish = x; line(5200);
+  line(1700); const finish = x; line(13000);
   for (let px = -2000; px < finish + 3200; px += rr(620, 1700)) { if (Math.abs(px) < 520 || px < -900 || Math.abs(px - finish) < 520 || spires.some(p => px > p.x0 - 200 && px < p.x + 1300) || pits.some(p => px > p.x0 - 260 && px < p.x1 + 260) || caves.some(c => px > c.x0 - 200 && px < c.x1 + 200) || rings.some(c => Math.abs(px - c.x) < c.r + 700)) continue; props.push({ x: px, k: Math.floor(R() * 7), s: rr(.9, 1.7), f: chance(.5), back: chance(.8) }); }
   return finishTrack({ id: def.id, env: def.env, len: finish, g, ceil, decks, caves, pits, crates: crates.filter(c => c.x < finish - 500), hazards, props, signs, rocks, rings, spires, falls });
 }

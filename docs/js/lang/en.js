@@ -32,4 +32,7 @@ export default {
   flip5: 'BEAST FLIP!', flip6: 'INSANE FLIP!', flip7: 'LEGEND FLIP!', hBarrel: 'Rolling barrels! Jump them or shoot them.', hSlick: 'Slag on the road! It burns and has no grip.',
   tip8: 'Planks and barrels on the road cost you speed.', tip9: 'Slow spinners earn more on the ground than in the air.', tip10: 'Brake at the lip of a split road. Some crates hang right below it.', tip11: 'Missiles burst wide. Fire when rivals bunch up.', tip12: 'Red cards have their own rules. Read them before you go.', beaten: 'BEATEN', crewDown: 'The whole crew is off the road. Word travels fast out here.', newCrew: 'New crew', 'ci.kettles': 'We ran the canteen until the food ran out. Now we run the canyon, and lunch is whoever is slowest.', 'ci.coldsnap': 'Nobody plows this pass any more. We like it that way. Tracks in the snow only ever lead one way: ours.', 'ci.gridlock': 'The lights went out, so we made our own rules. Every road here has a toll, and you are late paying it.', 'ci.dustmoth': 'We sleep all day and drive toward anything that shines. Tonight that is you.', 'ci.nullcrew': 'No names. No faces. No finish line you will reach before us. End of message.',
   onward: 'Next',
+  fame: 'fame +{n}%', worn: 'His car still shows the dents from last time.',
+  tip13: 'Beat bosses. Every one of them raises your prize money.',
+  hFlip: 'Landed flips fill your nitro. More flips, longer boost!', hRoof: 'Land on your wheels. A car on its roof is lost.', restart: 'Restart',
 };
