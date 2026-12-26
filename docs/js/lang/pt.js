@@ -326,5 +326,12 @@ export default {
  "md.longshot": "Todos usam a mesma Lança Longa.",
  "m.jolt": "Curto-circuito",
  "md.jolt": "Todos usam a mesma Bobina de Raio. Motores vão morrer.",
- "tip14": "Caminhão roubado está vazio. Procure o próximo com preço."
+ "tip14": "Caminhão roubado está vazio. Procure o próximo com preço.",
+ "m.acid": "Escória quente",
+ "md.acid": "Todos usam o mesmo Jato de Escória. Mantenha distância.",
+ "m.mortar": "Grandes explosões",
+ "md.mortar": "Todos usam o mesmo Trovão. Carros vão voar.",
+ "m.twins": "Carros iguais",
+ "md.twins": "Todos dirigem um {car}, você também. Só vale a habilidade.",
+ "tip15": "Depois da rampa de aço costuma vir outra. Pouse do lado de lá."
 };

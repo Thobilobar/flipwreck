@@ -1,6 +1,6 @@
 # Project state (public-safe)
 
-**Version** 1.7.0, 26 December 2026. Live: https://thobilobar.github.io/flipwreck/ - bot: https://t.me/FlipwreckGameBot
+**Version** 1.8.0, 26 December 2026. Live: https://thobilobar.github.io/flipwreck/ - bot: https://t.me/FlipwreckGameBot
 
 ## Decisions
 - Name Flipwreck: quick web search found no racing game with it. No trademark search was done.
@@ -11,6 +11,16 @@
 - Saves are plain JSON, validated field by field, with a backup copy and a Telegram cloud copy. Not encrypted: there is nothing of value to protect.
 - Languages: en, ru, pt, es, id, hi. Machine-written; need a native speaker's look. Car, track, driver and boss names stay in English.
 - Results show the 8 racers of that race, not a world ranking.
+
+## 1.8.0: steel roads, four tracks, same-gun and one-model races
+- From the clips: steel half-ramps on gas tanks (`farm`) and steel tents (`tent`) in `track.js`, drawn by `tank` and `girder` in `render.js`. The 12 older roads are unchanged; a test holds their fingerprints.
+- Four tracks: Tanker Bluff, Frozen Pipeline, Refinery 9, Oil Mirage. The track list is append-only, because saved records use the position in it.
+- New races: `acid`, `mortar` (everyone has the same gun at the same level) and `twins` (everyone drives one model).
+- Guns sit on the roof of tall cars (`MOUNT` in `body.js`).
+- Convoy: a quick courier leads, and trucks carry different loot.
+- A boss that keeps beating the player wears down physically (engine force, grip, nitro, top speed) for up to 12 tries. First-lap bosses use only the first 12 tracks (`bossTrack`).
+- Cloud save: records are packed so the whole save stays under Telegram's 4096 characters.
+- "Again" in a one-model race keeps the same car. The shaft under a loop has rock edges.
 
 ## 1.7.0: boss list and convoy heist
 - Boss list (owner's request): one strip with all 15 bosses. Swipe, arrows, wheel or tap; the details follow the swipe. Shows crew, quote, car, gun, trick, worlds, prize, times beaten. Opened from the title screen, the race list, the boss talk and the menu ladder. `wanted()` in main.js.

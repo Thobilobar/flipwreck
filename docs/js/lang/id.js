@@ -326,5 +326,12 @@ export default {
  "md.longshot": "Semua memakai Tombak Panjang yang sama.",
  "m.jolt": "Korsleting",
  "md.jolt": "Semua memakai Koil Petir yang sama. Mesin akan mati.",
- "tip14": "Truk yang sudah dirampok kosong. Cari yang masih berlabel harga."
+ "tip14": "Truk yang sudah dirampok kosong. Cari yang masih berlabel harga.",
+ "m.acid": "Terak Panas",
+ "md.acid": "Semua memakai Semprot Lumpur yang sama. Jaga jarak.",
+ "m.mortar": "Ledakan Besar",
+ "md.mortar": "Semua memakai Penggelegar yang sama. Mobil akan terbang.",
+ "m.twins": "Mobil Kembar",
+ "md.twins": "Semua memakai {car}, kamu juga. Hanya keahlian yang menentukan.",
+ "tip15": "Di belakang ramp baja sering ada ramp lain. Mendaratlah di sisi jauhnya."
 };

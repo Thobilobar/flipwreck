@@ -5,7 +5,7 @@ import { G } from './car.js';
 const D = Math.PI / 180, BIN = 200;
 export function buildTrack(def) {
   const R = rng(def.seed * 7919), rr = (a, b) => a + (b - a) * R(), chance = p => R() < p;
-  const g = [], caves = [], decks = [], crates = [], hazards = [], props = [], pits = [], ceil = [], signs = [], rocks = [], rings = [], spires = [], falls = [];
+  const g = [], caves = [], decks = [], crates = [], hazards = [], props = [], pits = [], ceil = [], signs = [], rocks = [], rings = [], spires = [], falls = [], farms = [];
   let x = -2600, y = 0, a = 0, out = g;
   const put = () => out.push([x, y]);
   const line = (l, st = 90) => { const n = Math.max(1, Math.round(l / st)); for (let i = 0; i < n; i++) { x += Math.cos(a) * l / n; y += Math.sin(a) * l / n; put(); } };
@@ -61,6 +61,9 @@ export function buildTrack(def) {
     stack() { arc(-20 * D, 1500); line(220); const lx = x, ly = y, len = rr(3600, 6000); const d = deck('rock', () => { x = lx + 950; y = ly - 190; a = 6 * D; put(); level(2600); while (x < lx + len) { const s = rr(5, 10) * D, r = rr(4000, 5500); arc(-s, r); if (chance(.7)) crate(x + 200, y - rr(110, 230)); arc(2 * s, r); arc(-s, r); } a = -12 * D; line(260); flight(1); }); if (chance(.65)) for (const [u, v] of [[290, 130], [430, 260], [560, 370]]) crate(lx + u, ly + v); /* only a car that brakes at the lip falls through these */ cliff(470, 78); a = 12 * D; line(420); level(1600); while (x < d.x1 - 500) { const s = rr(3, 6) * D * (chance(.5) ? 1 : -1); arc(s, 4500); arc(-2 * s, 4500); arc(s, 4500); if (chance(.6)) crate(x, y - 90); if (y - ly < 560) { arc(8 * D, 2000); level(2000); } } line(1500); },
     islands() { arc(-18 * D, 1500); line(180); const lx = x, ly = y; let cx = x + rr(650, 850), cy = y - 60; const n = 2 + Math.floor(R() * 2); for (let i = 0; i < n; i++) { const L = rr(1100, 1700); const d = deck('rock', () => { x = cx; y = cy; a = 4 * D; put(); arc(4 * D, 1800); line(L - 900); arc(-31 * D, 1500); line(100); flight(1); }); const e = d.pts[d.pts.length - 1]; cx = e[0] + rr(620, 880); cy = e[1] + rr(-40, 130); } cliff(rr(850, 1100)); a = 8 * D; line(600); level(2000); while (x < cx) { arc(-6 * D, 2400); arc(12 * D, 2400); arc(-6 * D, 2400); if (chance(.35)) crate(x, y - 90); } line(900); },
     pit() { arc(-24 * D, 1500); line(130); const w = rr(950, 1350); flight(1, 1600, w / 2900); gap(w, 110); line(1100); level(2400); },
+    // tank farm: a steel half-ramp on gas tanks, then a tent of steel. A good jump off the first lands on the far slope of the second.
+    farm() { level(3000); line(500); const y0 = y, s = rr(21, 25) * D, half = rr(520, 700); const d = deck('steel', () => { a = 0; put(); arc(-s, 900); line(half); flight(2, 1600, .4, .4); }); line(d.x1 - x + rr(1000, 1300)); farms.push([d.x0, d.x1]); this.tent(y0); },
+    tent() { level(3000); line(500); const y0 = y, s = rr(22, 27) * D, r = 900, drop = r * (1 - Math.cos(s)); const d = deck('steel', () => { a = 0; put(); arc(-s, r); line(rr(520, 720)); crate(x + 160, y - rr(230, 330)); arc(2 * s, 380); while (y < y0 - drop - 30) line(60); arc(-s, r); x += 40; y = y0 - 1; put(); }); farms.push([d.x0, d.x1]); if (chance(.6)) crate((d.x0 + d.x1) / 2, y0 - 70); line(d.x1 - x + 900); },
     bridge() { line(400); bridge(rr(2600, 3800)); line(500); },
   };
   const prop = (k, px) => props.push({ x: px, k, s: 1 });
@@ -71,7 +74,7 @@ export function buildTrack(def) {
   let q = [], last = ''; const up = { wall: 1, steps: .9, ring: .4, teeth: .3, peak: .3, mesa: .1 }, down = { drop: 1, dome: .3, plunge: 1.1, pocket: 1.1, kick: .5, bowl: .4, islands: 1, stack: .7 };
   P.dash(); P[def.mix.roll ? 'roll' : 'flow'](); // every race opens on a stretch where the pack can fight
   // the big set pieces of a road always get their place, spread along it; the rest is shuffled in between
-  const star = ['ring', 'spire', 'teeth', 'dome', 'pocket', 'plunge'].filter(k => def.mix[k]); for (let i = star.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [star[i], star[j]] = [star[j], star[i]]; }
+  const star = ['ring', 'spire', 'teeth', 'dome', 'pocket', 'plunge', 'farm', 'tent'].filter(k => def.mix[k]); for (let i = star.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [star[i], star[j]] = [star[j], star[i]]; }
   for (const k of star) bag.splice(bag.indexOf(k), 1); const stars = star.length;
   while (x < def.len - 3200) {
     if (star.length && x > def.len * (.1 + .78 * (stars - star.length) / stars)) { const b = bias(); let i = 0, best = -9; star.forEach((k, j) => { const s = ((down[k] || 0) - (up[k] || 0)) * b * 2 - j * .12; if (s > best) { best = s; i = j; } }); last = star.splice(i, 1)[0]; P[last](); arc(Math.max(-20, Math.min(20, rr(-6, 6) + bias() * 13)) * D, 4200); line(rr(300, 1100)); level(4200); continue; }
@@ -84,9 +87,9 @@ export function buildTrack(def) {
     if (!pits.some(p => Math.abs(p.x1 - x) < 900) && chance(.22 + .1 * def.tier)) hazards.push({ x: x - 200, k: chance(.5) ? 'barrel' : 'planks' });
   }
   // water, slag or sand pouring over the road
-  { let last = 6000; for (const h of hazards) if (h.x - last > 14000 && falls.length < 5) { falls.push({ x: h.x - 1500, w: rr(120, 230) }); last = h.x; } }
+  { let last = 6000; for (const h of hazards) if (h.x - last > 14000 && falls.length < 5 && !farms.some(f => h.x > f[0] + 900 && h.x < f[1] + 2100)) { falls.push({ x: h.x - 1500, w: rr(120, 230) }); last = h.x; } }
   line(1700); const finish = x; line(13000);
-  for (let px = -2000; px < finish + 3200; px += rr(620, 1700)) { if (Math.abs(px) < 520 || px < -900 || Math.abs(px - finish) < 520 || spires.some(p => px > p.x0 - 200 && px < p.x + 1300) || pits.some(p => px > p.x0 - 260 && px < p.x1 + 260) || caves.some(c => px > c.x0 - 200 && px < c.x1 + 200) || rings.some(c => Math.abs(px - c.x) < c.r + 700)) continue; props.push({ x: px, k: Math.floor(R() * 7), s: rr(.9, 1.7), f: chance(.5), back: chance(.8) }); }
+  for (let px = -2000; px < finish + 3200; px += rr(620, 1700)) { if (Math.abs(px) < 520 || px < -900 || Math.abs(px - finish) < 520 || spires.some(p => px > p.x0 - 200 && px < p.x + 1300) || pits.some(p => px > p.x0 - 260 && px < p.x1 + 260) || caves.some(c => px > c.x0 - 200 && px < c.x1 + 200) || rings.some(c => Math.abs(px - c.x) < c.r + 700) || farms.some(f => px > f[0] - 150 && px < f[1] + 150)) continue; props.push({ x: px, k: Math.floor(R() * 7), s: rr(.9, 1.7), f: chance(.5), back: chance(.8) }); }
   return finishTrack({ id: def.id, env: def.env, len: finish, g, ceil, decks, caves, pits, crates: crates.filter(c => c.x < finish - 500), hazards, props, signs, rocks, rings, spires, falls });
 }
 const at = (g, x) => { let lo = 0, hi = g.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (g[m][0] <= x) lo = m; else hi = m; } return lo; };

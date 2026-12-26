@@ -13,9 +13,9 @@ export const CARS = [
 ];
 // The armoured convoy of the heist. Not for sale. They obey the same physics as every car: bigger motor, much more mass, thicker hull.
 export const RIGS = [
-  { id: 'courier', size: 's', loot: 800,  F: 1.3, hull: 1.0, m: 1.70, cd: 1.3, turn: 5.6, wb: 46, h: 18, r: 18, axles: [-46, 46],          bars: { engine: [4, 5], nitro: [2, 3], armor: [2, 4] }, parts: [] },
-  { id: 'hauler',  size: 'm', loot: 1300, F: 2.0, hull: 1.35, m: 2.90, cd: 1.6, turn: 4.6, wb: 62, h: 23, r: 19, axles: [-62, -22, 62],     bars: { engine: [4, 5], nitro: [2, 3], armor: [2, 4] }, parts: [] },
-  { id: 'vault',   size: 'l', loot: 2000, F: 2.9, hull: 1.9, m: 4.60, cd: 1.9, turn: 4.0, wb: 82, h: 29, r: 22, axles: [-82, -35, 36, 82], bars: { engine: [4, 5], nitro: [2, 3], armor: [2, 4] }, parts: [] },
+  { id: 'courier', size: 's', loot: 1900,  F: 1.3, hull: 1.0, m: 1.70, cd: 1.3, turn: 5.6, wb: 46, h: 18, r: 18, axles: [-46, 46],          bars: { engine: [4, 5], nitro: [2, 3], armor: [2, 4] }, parts: [] },
+  { id: 'hauler',  size: 'm', loot: 1150, F: 2.0, hull: 1.35, m: 2.90, cd: 1.6, turn: 4.6, wb: 62, h: 23, r: 19, axles: [-62, -22, 62],     bars: { engine: [4, 5], nitro: [2, 3], armor: [2, 4] }, parts: [] },
+  { id: 'vault',   size: 'l', loot: 2500, F: 2.9, hull: 1.9, m: 4.60, cd: 1.9, turn: 4.0, wb: 82, h: 29, r: 22, axles: [-82, -35, 36, 82], bars: { engine: [4, 5], nitro: [2, 3], armor: [2, 4] }, parts: [] },
 ];
 export const carById = id => CARS.find(c => c.id === id) || RIGS.find(c => c.id === id) || CARS[0];
 export const LANES = ['engine', 'nitro', 'armor'], GUN_STEPS = 5;
@@ -77,6 +77,11 @@ export const TRACKS = [
   { id: 'lilac_dunes', env: 'dunes', seed: 104, tier: 1, len: 102000, mix: { teeth: 1, spire: 1, steps: 1, ring: 1, roll: 3, dash: 1, flow: 2, trestle: 1, kick: 3, ramp: 2, peak: 1, bowl: 2, stack: 1, drop: 2 } },
   { id: 'rib_valley', env: 'dunes', seed: 118, tier: 2, len: 114000, mix: { teeth: 1, spire: 1, steps: 1, ring: 1, pocket: 1, roll: 3, dash: 1, flow: 3, trestle: 1, kick: 3, ramp: 1, peak: 1, bowl: 2, wall: 1, cave: 1, stack: 1, drop: 1, pit: 1 } },
   { id: 'last_mirage', env: 'dunes', seed: 126, tier: 3, len: 126000, mix: { teeth: 1, spire: 1, steps: 1, dome: 1, ring: 1, pocket: 1, plunge: 1, roll: 2, dash: 1, flow: 3, mesa: 1, kick: 3, peak: 2, bowl: 2, wall: 1, cave: 1, islands: 1, drop: 2, pit: 1, bridge: 1 } },
+  // 1.8: the tank roads. Added as new tracks, so nobody's records on the old ones are touched
+  { id: 'tanker_bluff', env: 'canyon', seed: 143, tier: 2, len: 112000, mix: { farm: 2, tent: 1, steps: 1, spire: 1, ring: 1, roll: 2, flow: 2, trestle: 1, kick: 2, ramp: 1, peak: 1, bowl: 1, stack: 1, drop: 1 } },
+  { id: 'frozen_pipeline', env: 'frost', seed: 157, tier: 1, len: 102000, mix: { farm: 1, tent: 2, spire: 1, ring: 1, roll: 3, dash: 1, flow: 2, mesa: 1, kick: 2, bowl: 1, cave: 1, bridge: 1, drop: 1 } },
+  { id: 'refinery_9', env: 'city', seed: 169, tier: 3, len: 124000, mix: { farm: 3, tent: 2, teeth: 1, dome: 1, ring: 1, pocket: 1, dash: 1, flow: 2, trestle: 1, kick: 2, peak: 1, bowl: 1, wall: 1, cave: 1, stack: 1, drop: 1, pit: 1 } },
+  { id: 'oil_mirage', env: 'dunes', seed: 181, tier: 2, len: 114000, mix: { farm: 2, tent: 2, teeth: 1, spire: 1, plunge: 1, roll: 2, flow: 3, kick: 2, ramp: 1, bowl: 2, mesa: 1, drop: 1, pit: 1 } },
 ];
 export const trackById = id => TRACKS.find(t => t.id === id) || null;
 
@@ -91,9 +96,12 @@ export const MODES = {
   bare:    { pay: 1.45, special: true, bare: true },   // no weapons at all
   pellet:  { pay: 1.5, special: true, gun: 'scatter' }, // everybody gets the same scattergun
   sprint:  { pay: 1.5, special: true, cars: ['velour', 'comet'] },
-  heist:   { pay: 0, special: true, own: true, convoy: ['courier', 'hauler', 'vault', 'courier', 'hauler', 'courier', 'vault'] }, // wreck a truck, keep its cash. Places pay nothing
+  heist:   { pay: 0, special: true, own: true, convoy: ['courier', 'hauler', 'vault', 'hauler', 'vault', 'hauler', 'hauler'] }, // wreck a truck, keep its cash. Places pay nothing
   longshot:{ pay: 1.5, special: true, gun: 'lance' },
   jolt:    { pay: 1.5, special: true, gun: 'arc' },
+  acid:    { pay: 1.5, special: true, gun: 'slag' },
+  mortar:  { pay: 1.5, special: true, gun: 'thumper' },
+  twins:   { pay: 1.6, special: true, own: true, twins: true, gun: 'rivet' }, // everybody, the player too: same car, same steps, same gun
 };
 export const PLACE_PAY = [5000, 3000, 2000, 1200, 800, 500, 300, 200];
 export const TIER_PAY = [0, .55, .85, 1.25];
@@ -102,6 +110,9 @@ export const FAME = .05, purse = (place, tier, mode, bosses = 0) => mode === 'ja
 
 // What a truck carries. It pays once: after that it is empty.
 export const lootOf = (rig, tier, bosses = 0) => Math.round(rig.loot * TIER_PAY[tier] * (1 + FAME * Math.min(40, bosses)) / 10) * 10;
+// The car of a one-model race follows from its seed, so the card can show it. Everybody gets the same steps.
+export const twinCar = ev => ev.car || CARS[1 + ev.seed % (CARS.length - 1)].id;
+export const twinUp = (id, tier) => { const c = carById(id), up = {}; for (const k of LANES) up[k] = Math.min(c.bars[k][1], tier); return up; };
 export const recKey = ev => MODES[ev.mode] && MODES[ev.mode].own ? ev.track + '.' + ev.mode : ev.track;
 
 // Boss ladder: 5 crews of 3.
@@ -119,4 +130,6 @@ export const BOSSES = CREWS.flatMap((c, ci) => c.bosses.map((id, i) => ({
 })));
 // How a boss paints the car: crew colour, a crown on the door.
 export const bossLook = b => ({ col: b.color, stripe: ['duo', 'slash', 'flame'][b.n % 3], scol: '#1c1030', decal: 'crown', on: [], own: [] });
+// Which road a boss picks. The first lap was balanced on the first twelve roads and keeps them; later laps use every road.
+export const bossTrack = (b, beaten) => { const q = (beaten < 15 ? TRACKS.slice(0, 12) : TRACKS).filter(t => b.envs.includes(t.env)); return q[(b.n * 5 + beaten) % q.length]; };
 export const RIVALS = ['Moxie', 'Grub', 'Tinker', 'Vex', 'Dollop', 'Hatch', 'Sorrel', 'Pike', 'Jinx', 'Bramble', 'Odd Job', 'Cricket', 'Fennel', 'Knuckles', 'Rook', 'Tallow'];

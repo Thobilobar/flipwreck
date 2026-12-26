@@ -104,3 +104,4 @@ button:active:not(:disabled){filter:brightness(1.22);transform:translateY(.08em)
 .line i.rob{background:#6b6880}.loot{color:var(--bolt)}
 .scr-events .boss{height:10.9em}.scr-events .boss img{object-position:50% 20%}
 .blist{position:relative}.blist::after{content:"";position:absolute;inset:-.35em -.2em}
+.show .bay{width:25.4em}

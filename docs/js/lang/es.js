@@ -326,5 +326,12 @@ export default {
  "md.longshot": "Todos llevan la misma Lanza Larga.",
  "m.jolt": "Cortocircuito",
  "md.jolt": "Todos llevan la misma Bobina de Arco. Los motores se calarán.",
- "tip14": "Un camión robado está vacío. Busca el siguiente con precio."
+ "tip14": "Un camión robado está vacío. Busca el siguiente con precio.",
+ "m.acid": "Escoria caliente",
+ "md.acid": "Todos llevan el mismo Chorro de Escoria. No te acerques.",
+ "m.mortar": "Explosiones",
+ "md.mortar": "Todos llevan el mismo Tronador. Los coches van a volar.",
+ "m.twins": "Coches iguales",
+ "md.twins": "Todos conducen un {car}, tú también. Solo cuenta la habilidad.",
+ "tip15": "Tras la rampa de acero suele haber otra. Aterriza en el lado lejano."
 };

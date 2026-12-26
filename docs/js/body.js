@@ -38,6 +38,8 @@ const RIG = {
 const RIGCOL = { courier: '#3f7f86', hauler: '#b9713a', vault: '#5b5f8a' };
 export const RIGBOX = { courier: [170, 90, 82, 62], hauler: [226, 110, 104, 80], vault: [300, 128, 138, 96] }; // width, height, centre x, centre y
 export function rigSprite(id, open, s = 2.2) { const [w, h, ox, oy] = RIGBOX[id], [c, g] = cv(w * s, h * s); g.scale(s, s); g.translate(ox, oy); RIG[id](g, RIGCOL[id], open); return c; }
+// Where the gun stands: always clear of the roof, so it can be seen on every car.
+export const MOUNT = { mudlark: [-26, -38], jackal: [-8, -50], drayman: [-36, -48], velour: [-26, -36], nightcab: [-24, -54], centipede: [-20, -45], comet: [-20, -36], monolith: [-22, -62], courier: [-10, -58], hauler: [-26, -70], vault: [-72, -94] };
 // Where bolt-on parts sit on each car
 const SPOT = { mudlark: { n: [66, 0], t: [-62, -10], r: [14, -34], h: [46, -13], d: [10, -7] }, jackal: { n: [64, -1], t: [-54, -8], r: [-6, -37], h: [36, -14], d: [40, -5] }, drayman: { n: [77, 0], t: [-68, -5], r: [9, -48], h: [44, -17], d: [12, -10] }, velour: { n: [68, 0], t: [-64, -11], r: [2, -29], h: [40, -13], d: [6, -8] }, nightcab: { n: [70, 2], t: [-63, -14], r: [-20, -38], h: [38, -30], d: [2, -9] }, centipede: { n: [72, -4], t: [-73, -13], r: [8, -37], h: [44, -22], d: [14, -12] }, comet: { n: [80, 2], t: [-60, -14], r: [4, -30], h: [44, -13], d: [4, -8] }, monolith: { n: [88, 8], t: [-70, -16], r: [2, -42], h: [48, -24], d: [18, -9] } };
 const M = '#8d8aa3', DK = '#4b4660';
