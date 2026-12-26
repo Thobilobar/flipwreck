@@ -2,7 +2,7 @@
 import { CARS, WEAPONS, WHEELS, LANES, GUN_STEPS, TRACKS, MODES, BOSSES, STRIPES, DECALS, carById } from './data.js';
 import { validCode } from './friend.js';
 import { rng } from './rng.js';
-export const SAVE_V = 4; // 2: tracks were rebuilt in 1.1. 3: again in 1.2, and gun upgrades moved from the car to the gun. 4: again in 1.3
+export const SAVE_V = 5; // 2: tracks were rebuilt in 1.1. 3: again in 1.2, and gun upgrades moved from the car to the gun. 4: again in 1.3. 5: again in 1.4
 const num = (v, d, a, b) => { v = +v; return isFinite(v) ? Math.min(b, Math.max(a, Math.round(v))) : d; };
 const bool = (v, d) => typeof v === 'boolean' ? v : d;
 export const fresh = () => ({ v: SAVE_V, bolts: 1500, cores: 30, car: 'mudlark', cars: { mudlark: { engine: 0, nitro: 0, armor: 0 } }, guns: {}, looks: {}, friend: '', thanks: [], weapon: 'rivet', weapons: ['rivet'], wheel: 'stock', wheels: ['stock'], boss: 0, wins: BOSSES[0].wins, records: {}, stats: { races: 0, wins: 0, flips: 0, kills: 0, earned: 0 }, events: [], day: '', streak: 0, crate: false, tasks: [], free: {}, set: { sfx: true, music: true, buzz: true, assist: true, lang: '' }, seen: {}, ad: { day: '', n: 0, grace: 0, breaks: 0, last: 0, reward: 0, since: 0 }, hold: 0, first: 0, at: 0 });
@@ -16,7 +16,7 @@ export function sanitize(o) {
   const list = (v, all) => all.filter((x, i) => i === 0 || (Array.isArray(v) && v.includes(x.id))).map(x => x.id);
   s.weapons = list(o.weapons, WEAPONS); s.wheels = list(o.wheels, WHEELS); if (s.weapons.includes(o.weapon)) s.weapon = o.weapon; for (const w of s.weapons) { const v = num(o.guns && o.guns[w], 0, 0, GUN_STEPS); if (v) s.guns[w] = v; } if (o.v < 3 && old) s.guns[s.weapon] = Math.max(s.guns[s.weapon] || 0, old); if (s.wheels.includes(o.wheel)) s.wheel = o.wheel;
   s.wins = num(o.wins, bossAt(s.boss).wins, 0, 6);
-  if (o.v >= 4) for (const t of TRACKS) { const r = o.records && o.records[t.id]; if (r) s.records[t.id] = num(r, 0, 1000, 6e5); }
+  if (o.v >= 5) for (const t of TRACKS) { const r = o.records && o.records[t.id]; if (r) s.records[t.id] = num(r, 0, 1000, 6e5); }
   for (const k in s.stats) s.stats[k] = num(o.stats && o.stats[k], 0, 0, M);
   if (Array.isArray(o.events)) s.events = o.events.slice(0, 5).filter(e => e && TRACKS.some(t => t.id === e.track) && Object.hasOwn(MODES, e.mode)).map(e => ({ track: e.track, mode: e.mode, tier: num(e.tier, 1, 1, 3), seed: num(e.seed, 1, 0, 1e9) }));
   s.day = /^\d{4}-\d\d-\d\d$/.test(o.day) ? o.day : ''; s.streak = num(o.streak, 0, 0, 9999); s.crate = bool(o.crate, false);

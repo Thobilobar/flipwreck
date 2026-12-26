@@ -38,7 +38,7 @@ function title() {
     <div class="foot tmenu"><button class="corner hot big" data-a="go">${t('single')}</button><button class="corner" data-a="dare">${IC.share}<span>${t('dares')}</span>${n ? `<em class="bdg">${n}</em>` : ''}</button><button class="corner" data-a="code">${IC.core}<span>${t('code')}</span></button><button class="corner" data-a="menu">${IC.menu}<span>${t('menu')}</span>${dot()}</button><button class="corner ic" data-a="how" aria-label="${t('how')}">?</button></div></div>`);
   on(e, { go: () => { viewCar = S.car; garage(); }, dare: dares, code: friends, menu, how: () => ask(t('how'), t('howText') + `<br><small>${t('credits')}</small>`, t('ok'), '', asset('pip')) });
 }
-const shareTime = (track, ms) => tg.share(CONFIG.bot ? `https://t.me/${CONFIG.bot}?startapp=g_${track}_${Math.floor(ms / 10).toString(36)}` : location.href.split(/[?#]/)[0], t('shareText', { track: trackName(track), t: clock(ms) }));
+const shareTime = (track, ms) => tg.share(CONFIG.bot ? `https://t.me/${CONFIG.bot}?startapp=r_${track}_${Math.floor(ms / 10).toString(36)}` : location.href.split(/[?#]/)[0], t('shareText', { track: trackName(track), t: clock(ms) }));
 function dares() {
   const list = TRACKS.filter(q => S.records[q.id]); const h = sheet(`<p class="sm">${t('daresText')}</p><div class="drs">${list.length ? list.map(q => `<div class="job"><span>${trackName(q.id)}</span><b>${clock(S.records[q.id])}</b><button class="btn hot" data-a="send" data-v="${q.id}">${IC.share}${t('send')}</button></div>`).join('') : `<p>${t('noDares')}</p>`}</div>`, { title: t('dares') }); on(h.el, { send: id => shareTime(id, S.records[id]) });
 }
@@ -49,6 +49,7 @@ function friends() {
 }
 // ---------- garage ----------
 let pv = null; // a look being tried on
+let crewWas = null; // a crew that has just been beaten: its farewell waits for a quiet moment in the garage
 function garage(slide = 0) {
   setMusic('menu'); if (!viewCar) viewCar = S.car; const c = carById(viewCar), own = !!S.cars[c.id], up = own ? S.cars[c.id] : {}, i = CARS.indexOf(c), L = pv && pv.id === c.id ? pv.look : lookOf(c.id), G = pv && pv.gun || S.weapon, W = pv && pv.wheel || S.wheel, L0 = lookOf(c.id);
   const tag = (has, eq, price) => has ? `<em>${eq ? IC.check : ''}</em>` : `<span class="price">${B(price)}</span>`;
@@ -81,6 +82,7 @@ function garage(slide = 0) {
     decal: p => p === 'none' || L0.own.includes('d:' + p) ? setLook(l => { l.decal = p; }) : tryOn({ look: { ...L0, decal: p } }, { t: t('d.' + p) }, DECAL_PRICE, () => { S.looks[c.id] = { ...L0, own: [...L0.own, 'd:' + p], decal: p }; }),
     paint: k => paintShop(c, k),
   });
+  if (crewWas) calm(() => { const w = crewWas; crewWas = null; if (w) afterBoss(w); });
 }
 // what a bolt-on really changes
 const bonus = p => [p.hull && t('armor') + ' ▲', p.F && t('engine') + ' ▲', p.nos && t('nitro') + ' ▲', p.ammo && t('ammo') + ' ▲', p.df && t('downforce') + ' ▲', p.cd && t('drag') + (p.cd > 0 ? ' ▲' : ' ▼'), p.m && t('weight') + ' ▲'].filter(Boolean).join(' · ');
@@ -114,6 +116,13 @@ function events(sel = 0) {
 function refund() { if (S.hold) { S.cores += S.hold; S.hold = 0; save(); } items = {}; }
 // a boss speaks up only when the garage is quiet: never on top of another question
 const calm = (f, n = 20) => setTimeout(() => { if (cur !== 'garage') return; if (topSheet()) { if (n) calm(f, n - 1); return; } f(); }, 500);
+const trio = (crew, cls, stamp = '') => `<div class="trio">${crew.bosses.map(id => `<div class="${cls}"><img src="${asset('boss-' + id)}" alt="">${stamp}</div>`).join('')}</div>`;
+// the last of a crew is beaten: the crew is stamped off, the next one introduces itself, then its first driver speaks
+function afterBoss(was) {
+  const b = bossAt(S.boss); if (b.crew === was.crew) return bossTalk(false, true);
+  const old = CREWS.find(c => c.id === was.crew), crew = CREWS.find(c => c.id === b.crew), page = (c, col, cls, st, head, body, then) => sheet(`<div class="talk" style="--cc:${col}">${trio(c, cls, st)}<div class="say"><h5>${head}</h5><h3>${t('cr.' + c.id)}</h3><p>${body}</p><button class="btn hot" data-close>${t('onward')}</button></div></div>`, { cls: 'bossv', noscroll: true, onClose: () => setTimeout(() => cur === 'garage' && then(), 60) });
+  sfx('win'); page(old, was.color, 'gone', `<b class="offmark">${t('beaten')}</b>`, t('bossDown'), t('crewDown'), () => page(crew, b.color, 'crewin', '', t('newCrew'), t('ci.' + crew.id), () => bossTalk(false, true)));
+}
 function bossTalk(ready, after) {
   const b = bossAt(S.boss), crew = CREWS.find(c => c.id === b.crew);
   const h = sheet(`<div class="talk" style="--cc:${b.color}"><div class="trio">${crew.bosses.map(id => { const n = BOSSES.find(x => x.id === id).n, m = b.n; return `<div class="${id === b.id ? 'on' : n < m ? 'gone' : 'later'}"><img src="${asset('boss-' + id)}" alt=""></div>`; }).join('')}</div><div class="say"><h5>${t('cr.' + crew.id)}</h5><h3>${t('b.' + b.id)}</h3><p>${t('bt.' + b.id)}</p><p class="sm">${ready ? t('bossRule', { name: t('b.' + b.id) }) : t('winsLeft', { n: S.wins })} · ${K(b.cores)}</p>${ready ? `<button class="btn hot" data-fight>${t('fight')}</button>` : `<button class="btn" data-close>${t('ok')}</button>`}</div></div>`, { cls: 'bossv', noscroll: true });
@@ -122,7 +131,7 @@ function bossTalk(ready, after) {
 // ---------- race ----------
 const cvs = () => $('#cv'); let view = null;
 async function startRace(ev) {
-  const T = trackById(ev.track); const tip = 1 + Math.floor(Math.random() * 7);
+  const T = trackById(ev.track); const tip = 1 + Math.floor(Math.random() * 12);
   show('loading', `<div class="ld"><img class="spin" src="${asset('wheel-' + S.wheel)}" alt=""><h2>${t('loading')}</h2><div class="bar"><i></i></div><p>${t(S.stats.races < 1 ? 'hTurn' : 'tip' + tip)}</p></div>`); setMusic('race'); const me = {}; race = me;
   const track = buildTrack(T); const R = createRace({ track, mode: ev.mode, tier: ev.tier, seed: ev.seed || 1, assist: S.set.assist, boss: ev.boss, progress: S.boss, prestige: Math.floor(S.boss / BOSSES.length), player: { car: S.car, up: S.cars[S.car], wheel: S.wheel, weapon: S.weapon, gun: S.guns[S.weapon] || 0, parts: lookOf(S.car).on, items, name: tg.name || t('you') } });
   if (ev.boss) { const b = R.cars.find(c => c.boss); b.name = t('b.' + ev.boss.id); }
@@ -179,7 +188,7 @@ function runRace(ev, R, T) {
 function finishRace(ev, R, crates) {
   const r = rewards(R, ev, PLACE_PAY, TIER_PAY), ms = Math.round(r.time * 1000), old = S.records[ev.track]; r.ms = ms; r.old = old; r.boss = null; S.hold = 0; items = {};
   if (!old || ms < old) { S.records[ev.track] = ms; r.rec = true; r.total += 200; }
-  const st = R.standings(); if (ev.boss) { if (st.findIndex(q => q.me) < st.findIndex(q => q.boss)) { r.boss = ev.boss; S.cores += ev.boss.cores; S.boss++; S.wins = bossAt(S.boss).wins; delete S.seen.boss; } } else if (r.place === 1 && S.wins > 0) S.wins--;
+  const st = R.standings(); if (ev.boss) { if (st.findIndex(q => q.me) < st.findIndex(q => q.boss)) { r.boss = ev.boss; S.cores += ev.boss.cores; S.boss++; S.wins = bossAt(S.boss).wins; if (bossAt(S.boss).crew !== ev.boss.crew) crewWas = ev.boss; delete S.seen.boss; } } else if (r.place === 1 && S.wins > 0) S.wins--;
   if (ev.ch) { r.chWin = ms < ev.beat; if (r.chWin) challenge = null; }
   S.bolts += r.total; S.stats.earned += r.total; S.stats.races++; S.stats.flips += r.flips; S.stats.kills += r.kills; if (r.place === 1) { S.stats.wins++; bump('wins', 1); } bump('races', 1); bump('flips', r.flips); bump('kills', r.kills); bump('crates', crates); newEvents(); save(); return r;
 }
@@ -193,7 +202,7 @@ function results(ev, R, r) {
     <div class="foot"><button class="btn" data-a="share">${IC.share}${t('share')}</button>${can ? `<button class="btn gold" data-a="dbl">${IC.ad}${t('double')}</button>` : ''}<span class="gap"></span>${ev.boss ? '' : `<button class="btn" data-a="again">${t('again')}</button>`}<button class="corner cr hot" data-a="go"><span>${t('garage')}</span>${IC.r}</button></div></div>`);
   if (ev.ch) toast(r.chWin ? t('beatFriend') : t('lostFriend', { t: clock(ev.beat) }), r.chWin ? 'good' : '');
   let left = false; const out = async f => { if (left) return; left = true; try { await ads.pause(); } catch { } f(); };
-  on(e, { share: () => shareTime(ev.track, r.ms), dbl: async (v, b) => { if (doubled) return; b.disabled = true; const q = await ads.reward('double'); if (q === 'reward' || q === 'grace') { doubled = true; S.bolts += r.total; S.stats.earned += r.total; save(); $('.tv', e).innerHTML = B(r.total * 2); b.innerHTML = IC.check + t('doubled'); sfx('buy'); if (q === 'grace') toast(t('adGrace'), 'good'); } else { b.disabled = false; toast(t(q === 'skipped' ? 'adSkip' : 'adNone')); } }, again: () => out(() => startRace({ ...ev, seed: (ev.seed + 1) >>> 0 })), go: () => out(() => { viewCar = S.car; garage(); if (r.boss) calm(() => bossTalk(false, true)); else if (S.wins <= 0 && !ev.boss) calm(() => bossTalk(true, true)); }) });
+  on(e, { share: () => shareTime(ev.track, r.ms), dbl: async (v, b) => { if (doubled) return; b.disabled = true; const q = await ads.reward('double'); if (q === 'reward' || q === 'grace') { doubled = true; S.bolts += r.total; S.stats.earned += r.total; save(); $('.tv', e).innerHTML = B(r.total * 2); b.innerHTML = IC.check + t('doubled'); sfx('buy'); if (q === 'grace') toast(t('adGrace'), 'good'); } else { b.disabled = false; toast(t(q === 'skipped' ? 'adSkip' : 'adNone')); } }, again: () => out(() => startRace({ ...ev, seed: (ev.seed + 1) >>> 0 })), go: () => out(() => { viewCar = S.car; garage(); if (r.boss && !crewWas) calm(() => bossTalk(false, true)); else if (S.wins <= 0 && !ev.boss) calm(() => bossTalk(true, true)); }) });
 }
 // ---------- sheets ----------
 const redraw = () => { if (cur === 'title') title(); else if (cur === 'garage') garage(); else if (cur === 'events') events(); };
@@ -218,7 +227,7 @@ function settings() {
 }
 // ---------- start ----------
 function back() { const s = topSheet(); if (s) { if (!s.fixed) s.close(); return; } if (cur === 'race') return race && race.pause && race.pause(); if (cur === 'garage') return title(); if (cur === 'events') { refund(); return garage(); } if (cur === 'results') { viewCar = S.car; return garage(); } if (cur === 'loading') { race = null; refund(); return garage(); } }
-function parseStart(s) { if (!s) return; const m = /^g_([a-z0-9_]{3,24})_([0-9a-z]{2,5})$/.exec(s), T = m && trackById(m[1]), v = m ? parseInt(m[2], 36) * 10 : 0; if (T && v >= 20000 && v < 600000) challenge = { track: T.id, mode: 'race', tier: T.tier, seed: 7, beat: v, ch: true }; else if (/^f_[0-9A-Z]{5,18}$/.test(s) && validCode(s.slice(2))) { if (!S.friend && validCode(s.slice(2)) !== codeOf(tg.id)) setTimeout(() => { friends(); const i = $('#fc'); if (i) i.value = s.slice(2); }, 900); } else if (/^k_/.test(s)) { const [, a, b] = s.split('_'), v = validCode(b); if (validCode(a) && validCode(a) === codeOf(tg.id) && v && v !== a && !S.thanks.includes(v) && S.thanks.length < 40) { S.thanks.push(v); S.bolts += GIFT; save(); setTimeout(() => toast(t('codeOk', { n: num(GIFT) }), 'good'), 1200); } } else if (!/^(home|menu)$/.test(s)) setTimeout(() => toast(t('badLink')), 1200); }
+function parseStart(s) { if (!s) return; const m = /^r_([a-z0-9_]{3,24})_([0-9a-z]{2,5})$/.exec(s), T = m && trackById(m[1]), v = m ? parseInt(m[2], 36) * 10 : 0; if (T && v >= 20000 && v < 600000) challenge = { track: T.id, mode: 'race', tier: T.tier, seed: 7, beat: v, ch: true }; else if (/^f_[0-9A-Z]{5,18}$/.test(s) && validCode(s.slice(2))) { if (!S.friend && validCode(s.slice(2)) !== codeOf(tg.id)) setTimeout(() => { friends(); const i = $('#fc'); if (i) i.value = s.slice(2); }, 900); } else if (/^k_/.test(s)) { const [, a, b] = s.split('_'), v = validCode(b); if (validCode(a) && validCode(a) === codeOf(tg.id) && v && v !== a && !S.thanks.includes(v) && S.thanks.length < 40) { S.thanks.push(v); S.bolts += GIFT; save(); setTimeout(() => toast(t('codeOk', { n: num(GIFT) }), 'good'), 1200); } } else if (!/^(home|menu)$/.test(s)) setTimeout(() => toast(t('badLink')), 1200); }
 async function boot() {
   stage.el = $('#stage'); layout(); addEventListener('resize', layout); tg.on('insets', layout); const held = (() => { try { return JSON.parse(localStorage.getItem('fw1' + (tg.id ? '_' + tg.id : '')) || '{}').hold > 0; } catch { return false; } })();
   load(tg.id, tg, () => toast(t('full'), 'bad')); await setLang(S.set.lang || pickLang(tg.lang || navigator.language)); setAudio(S.set.sfx, S.set.music); viewCar = S.car; parseStart(tg.start);
@@ -231,5 +240,5 @@ async function boot() {
 }
 const me = { update: null }; function offerUpdate() { if (cur === 'race' || cur === 'loading') return setTimeout(offerUpdate, 5000); ask(t('update'), `Flipwreck`, t('updateBtn'), t('no')).then(y => { if (y) { if (S.hold) refund(); me.update.postMessage('go'); } }); }
 let crashed = false; const crash = e => { if (crashed) return; console.error(e); crashed = true; try { sheet(`<p>${t('crash')}</p><p class="note">v${CONFIG.version} · ${tg.platform || 'web'} · ${lang()} · ${innerWidth}x${innerHeight} · ${esc(String(e && e.message || e).slice(0, 120))}</p><button class="btn hot" data-rl>${t('reload')}</button>`, { fixed: true, cls: 'small' }).el.addEventListener('click', x => { if (x.target.closest('[data-rl]')) location.reload(); }); } catch { } }; addEventListener('error', e => { if (e.error && (!e.filename || e.filename.startsWith(location.origin))) crash(e.error); }); addEventListener('unhandledrejection', e => { const s = String(e.reason && e.reason.stack || ''); if (s.includes(location.origin)) crash(e.reason); });
-if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.__fw = { title, friends, dares, paintShop, get S() { return S; }, store, garage, events, shop, menu, settings, bossTalk, startRace, results, get race() { return race; }, get cur() { return cur; }, get view() { return view; }, setLang, runRace, createRace, buildTrack, finishRace };
+if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.__fw = { title, friends, dares, paintShop, get S() { return S; }, store, garage, events, shop, menu, settings, bossTalk, afterBoss, startRace, results, get race() { return race; }, get cur() { return cur; }, get view() { return view; }, setLang, runRace, createRace, buildTrack, finishRace };
 boot().catch(crash);

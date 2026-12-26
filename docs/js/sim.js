@@ -91,7 +91,7 @@ export function createRace(o) { // {track, mode, tier, seed, player:{car,up,whee
       for (const q of t.falls) if (c.x > q.x - q.w / 2 && c.x < q.x + q.w / 2 && c.y > q.y0 && c.y < q.y1) { c.vy += 1500 * dt; c.vx -= c.vx * .5 * dt; if (t.env === 'city') c.burn = Math.min(c.st.hull * .25, c.burn + 1.2e5 * dt); else c.burn = 0; if (!c.wet) { c.wet = 1; if (c.me) ev('wet', c); } } else if (c.wet && Math.abs(c.x - q.x) > q.w) c.wet = 0; // weight of the water presses down and puts fires out; city slag starts them
       if (c.burn > 0) { const q = Math.min(c.burn, dt * (2e4 + c.burn * .8)); c.burn -= q; hurt(c, q, c.burnBy, 'burn'); if (!c.alive) continue; } // slag cools as it eats
       if (!c.me && c.ai.burst > 0 && c.cd <= 0) { const tg = c.ai.tg; if (tg && tg.alive) { fire(c, tg); if (c.weapon.cd > .2) c.ai.burst = 0; } else c.ai.burst = 0; }
-      if (S.phase === 'race' && !c.finish) { if (!c.me) ai(c, dt); if (mode.nitro && c.nos < .1) c.nos = .2; }
+      if (S.phase === 'race' && !c.finish) { if (!c.me) ai(c, dt); if (mode.nitro && c.nos < 1.9 && c.ground) c.nos = 1.9; /* the road refills it, the sky does not */ }
       if (c.finish) { c.inTurn = 0; c.inBrake = c.x > t.len + 1300; if (c.inBrake && Math.abs(c.vx) < 80) c.hold = true; c.assist = 1; c.nos = 0; c.throttle = 1; }
       if (c.assist && !c.ground && !c.inTurn && (S.tk = (S.tk || 0) + 1) % 8 === 0) c.landA = predict(c, t).a;
       stepCar(c, t, dt, (type, v) => {

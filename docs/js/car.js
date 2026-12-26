@@ -11,7 +11,10 @@ export function makeCar(spec, st) {
   return c;
 }
 // Engine: full pull at low revs, fading to nothing at the red line; past it the engine brakes.
-// Nitro feeds the same engine: more pull and higher revs. It cannot push a car that has no wheel on the road.
+// Nitro does two things. On the road it feeds the engine: more pull and higher revs. The flame itself is also a jet:
+// off the road it goes on pushing along the nose, so a boosted launch gains distance and height, and the driver aims it.
+// It is weaker than gravity: it stretches a flight, it cannot hover.
+export const jet = (st, v) => (330 + 380 * (st.nosF - .34)) * clamp((1.25 - v / (st.red * (1 + st.nosR))) * 3, 0, 1);
 export const pull = (st, v, nitro, throttle = 1) => { const F = st.F * (nitro ? 1 + st.nosF : 1), red = st.red * (nitro ? 1 + st.nosR : 1); return v > red * .999 ? clamp((red - v) * 2.2 * F / red, -.2 * st.F, 0) : Math.min(F, 2.2 * F * (1 - v / red)) * throttle; };
 // Speed at which pull and air resistance balance on the flat.
 export function topSpeed(st, nitro = false) { let lo = 0, hi = 6000; for (let i = 0; i < 40; i++) { const v = (lo + hi) / 2; if (pull(st, v, nitro) > DRAG * st.cd * v * v) lo = v; else hi = v; } return lo; }
@@ -61,6 +64,7 @@ export function stepCar(c, t, dt, ev) {
     for (const q of W) { if (!q) continue; const { nx, ny } = q; if (q.N <= 0) continue; let tx = -ny, ty = nx; if (tx * cs + ty * sn < 0) { tx = -tx; ty = -ty; } if (nx * sn - ny * cs <= .25) continue;
       const vt = c.vx * tx + c.vy * ty, lim = st.mu * c.mu * q.N; let f = c.hold ? -vt * 20 : c.inBrake ? -vt * 8 : (c.stall > 0 ? pull(st, Math.max(vt, st.red), false) : pull(st, vt, nitro, c.throttle)) / m; f = clamp(f * q.N / load, -lim, lim); F = Math.max(F, Math.abs(f) >= lim ? 1 : 0); ax += tx * f; ay += ty * f; const hold = clamp(-ty * G * q.N / load, 0, Math.max(0, f)); tq += (q.rx * ty - q.ry * tx) * (hold * .62 + (f - hold) * .06); } // on a wall the car's own weight peels it off; a low engine and soft arms take most of the wheelie on the flat
     c.slip = F; }
+  else if (nitro && !c.hold) { const f = jet(st, c.vx * cs + c.vy * sn) / m; ax += cs * f; ay += sn * f; }
   c.vx += ax * dt; c.vy += ay * dt; c.w += tq / I * dt;
   // hull against road
   let body = 0, roof = false;
@@ -97,7 +101,8 @@ export function stepCar(c, t, dt, ev) {
 const pr = { t: 0, a: 0, x: 0, pit: false };
 export function predict(c, t) {
   let x = c.x, y = c.y, vx = c.vx, vy = c.vy, tm = 0; const o = c.spec.h + c.spec.r; pr.pit = false; pr.ring = false;
-  while (tm < 4.5) { const h = tm < 1 ? .05 : .08; tm += h; vy += G * h; { const k = DRAG * c.st.cd * Math.hypot(vx, vy) / c.st.m * h; vx -= vx * k; vy -= vy * k; } x += vx * h; const y0 = y; y += vy * h;
+  const jt = c.nos > 0 && !c.ground && !c.stall && Math.abs(c.w) < 2.5 ? jet(c.st, Math.hypot(vx, vy)) / c.st.m : 0, jx = Math.cos(c.a) * jt, jy = Math.sin(c.a) * jt;
+  while (tm < 4.5) { const h = tm < 1 ? .05 : .08; tm += h; vy += G * h; if (jt && tm < c.nos) { vx += jx * h; vy += jy * h; } { const k = DRAG * c.st.cd * Math.hypot(vx, vy) / c.st.m * h; vx -= vx * k; vy -= vy * k; } x += vx * h; const y0 = y; y += vy * h;
     for (const d of t.decks) if (x > d.x0 && x < d.x1) { const dy = t.deckY(d, x); if (y + o >= dy && y0 + o <= dy + 30 + Math.abs(vx * h) && !(d.tiles && d.tiles.some(q => q.off && x > q.x0 && x < q.x1))) { pr.t = tm; pr.x = x; pr.a = t.deckSlope(d, x); return pr; } }
     // rings: does the path cross the inside of one?
     for (const q of t.rings) if (Math.abs(x - q.x) < q.r + 60 && Math.abs(y - q.y) < q.r + 60) { const dx = x - q.x, dy = y - q.y, d = Math.hypot(dx, dy); if (d > q.r - o && d < q.r + 90 && Math.hypot(x - vx * h - q.x, y0 - q.y) < d && t.inRing(q, Math.atan2(dy, dx))) { pr.t = tm; pr.x = x; pr.a = Math.atan2(-dx, dy); pr.ring = true; return pr; } }

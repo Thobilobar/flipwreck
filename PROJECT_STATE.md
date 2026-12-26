@@ -1,6 +1,6 @@
 # Project state (public-safe)
 
-**Version** 1.3.0, 26 December 2026. Live: https://thobilobar.github.io/flipwreck/ - bot: https://t.me/FlipwreckGameBot
+**Version** 1.4.0, 26 December 2026. Live: https://thobilobar.github.io/flipwreck/ - bot: https://t.me/FlipwreckGameBot
 
 ## Decisions
 - Name Flipwreck: quick web search found no racing game with it. No trademark search was done.
@@ -11,6 +11,14 @@
 - Saves are plain JSON, validated field by field, with a backup copy and a Telegram cloud copy. Not encrypted: there is nothing of value to protect.
 - Languages: en, ru, pt, es, id, hi. Machine-written; need a native speaker's look. Car, track, driver and boss names stay in English.
 - Results show the 8 racers of that race, not a world ranking.
+
+## 1.4.0: nitro carries forward and up
+- Owner's request: a boosted climb must also move the car forward. Nitro is now a jet as well: off the road it pushes along the nose (`jet()` in `car.js`), stronger on light cars, always weaker than gravity. Boosted needle hill, nose held at the launch angle: about 2,900 units forward at the top instead of 730 (Jackal, engine 2, nitro 2).
+- Needle hills went from 81 to about 62 degrees, walls and mesas are a little less steep. This departs from the reference on purpose: there, tracking the race marker showed the car creeping forward at about a tenth of normal speed on its steepest climbs.
+- New road piece `teeth`: two or three needles with bowls between them. Split roads can hide crates right below the lip for drivers who brake.
+- All-nitro races: the bottle refills only on the road, so flights stay under about 8 seconds.
+- Beating a whole crew stamps it off and introduces the next one. Five more loading tips; the old "nitro only works on the road" tip is gone.
+- Saves from 1.0-1.3 open; track times and dare links restart because the roads changed.
 
 ## 1.3.0: longer play, new routes, smarter bosses
 - Fixed: from the second race in one visit, "Garage" and "Again" on the results screen did nothing (a leftover mark was copied to the next screen). The phone checks now play four races in one visit. Fixed: a boss could speak on top of an open "buy" question.
