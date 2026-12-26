@@ -2,6 +2,17 @@
 param([string]$User = "", [string]$Repo = "flipwreck", [switch]$NoBrowser)
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
+# Already linked to GitHub and uploaded before? Then this is an ordinary update: never create anything, just commit and push.
+if (Test-Path ".git") {
+  $linked = "$(git config --get remote.origin.url)".Trim()
+  cmd /c "git rev-parse --verify --quiet refs/remotes/origin/main >nul 2>&1"
+  if ($linked -and $LASTEXITCODE -eq 0) {
+    Write-Host "This project is already on GitHub: $linked" -ForegroundColor Cyan
+    Write-Host "Publishing an update to it. (Next time you can use PUBLISH.cmd.)"
+    & powershell -NoProfile -ExecutionPolicy Bypass -File "$PSScriptRoot\publish.ps1"
+    exit $LASTEXITCODE
+  }
+}
 try { Start-Transcript -Path (Join-Path $PSScriptRoot 'publish.log') -Force | Out-Null } catch { }
 [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 function Step($t) { Write-Host ""; Write-Host "== $t" -ForegroundColor Cyan }
@@ -37,6 +48,7 @@ if ((git remote) -contains "origin") {
 
 Step "4 of 5: the GitHub repository"
 if (Web-Ok "https://github.com/$User/$Repo") { Write-Host "The repository exists." }
+elseif ($gh -and (cmd /c "gh repo view $User/$Repo --json name 2>nul")) { Write-Host "The repository exists." }
 elseif ($gh) { gh repo create "$User/$Repo" --public --description "Flipwreck: an offline stunt racing game for Telegram"; if ($LASTEXITCODE) { Stop-Here "GitHub could not create the repository. Read the message above." } }
 else {
   Write-Host "A GitHub page opens now. Keep the name '$Repo', choose Public, tick nothing else, press Create repository."
