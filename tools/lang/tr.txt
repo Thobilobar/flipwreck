@@ -1,0 +1,455 @@
+Yarış
+Git
+Garaj
+Menü
+Kapat
+Evet
+Hayır
+Anladım
+Ekle
+MAKS
+Takılı
+Satın al
+Silahlar
+Tekerlekler
+Ateş gücü
+Motor
+Nitro
+Zırh
+Perçin Tabancası
+Saçma Tüfeği
+Uzun Mızrak
+Cüruf Püskürtücü
+Gümbürtü
+Ark Bobini
+Uzun bir perçin şeridi. ATEŞ'i basılı tut ve hedefte kal.
+Yedi ağır saçma. Yakından acımasız.
+Çok uzaktan tek ağır atış.
+Kavis çizen, yapışan ve yakmaya devam eden sıcak cüruf.
+Arabaları savuran, keresteyi parçalayan patlama.
+Motorları durduran ve sonraki arabaya sıçrayan şok.
+Sokak
+Dişli
+Kirpi
+Kaygan
+Türbin
+Yuvarlak. Hepsi bu.
+Yokuşta daha çok tutuş, biraz daha ağır.
+Daha çok çekiş ve biraz zırh.
+Hafif, yüksek hız için uzun dişli.
+Hız, tutuş ve zırh.
+Kalkan
+Füzeler
+N2O Tankı
+%400 can. Tekerleklerinin üstüne geri döner
+İlk 9 atışın füze olur
+Başta uzun itiş, tüm yarış büyük depo
+Bunu ister misin?
+{price} karşılığında {what}
+Henüz yetmiyor
+{what} artık senin!
+Yarış
+Büyük Ödül
+Tam Alev
+Ağır Metal
+Sprint Arabaları
+Olabildiğince önde bitir.
+Büyük ödül. Yalnızca 1. para alır.
+Herkes tüm yarış boyunca nitrolu.
+Dayanıklı, ağır makinelere karşı.
+En hızlı arabalara karşı.
+Meydan okuma
+{t} süresini geç
+Rekor
+Henüz rekor yok
+Kalan galibiyet: {n}
+Boss hazır!
+Boss'la yüzleş
+{name} arkanda kalsın.
+Yükleniyor
+Ağır arabalar darbeye dayanır ama yokuşu yavaş çıkar.
+Havada nitro bir jettir. Burnunu gitmek istediğin yere çevir.
+Halkada seni yalnızca hız tutar. Yavaş arabalar altından geçer.
+Ekip liderleri çekme zinciri atar. Koparmak için nitroyla asıl.
+Sandıklar aldıktan sonra döner, sonra ödül verir.
+Kule hızını yüksekliğe çevirir. Hızlı gir, yukarı kadar takla at.
+Çürük köprüler arkanda çöker. Üzerinde durma.
+Dön
+Fren
+Ateş
+Mermi
+Can
+BAŞLA
+BİTİŞ
+HAYDİ!
+Havadasın! Takla için DÖN düğmesini basılı tut.
+Rakip menzilde. ATEŞ'e dokun!
+TAKLA!
+ÇİFT TAKLA!
+ÜÇLÜ TAKLA!
+ULTRA TAKLA!
+HURDA!
+IŞIKLAR SÖNDÜ!
+GÜLE GÜLE!
+AH!
+PERT!
+GEÇER, GEÇER!
+MERMİ YOK
+1.
+2.
+3.
+4.
+5.
+6.
+7.
+8.
+Sıra
+Sürücü
+Süre
+Ödüller
+{p} sıra
+Parçalanan araba: {n}
+Takla: {n}
+Toplanan cıvata
+Yeni pist rekoru
+Boss ödülü
+Toplam
+Süren
+Pist rekoru
+Sıradaki
+Boss yenildi
+İkiye katla
+Katlandı!
+Tekrar
+Paylaş
+Sen
+{track} pistini {t} sürede geçtim. Geçebilir misin?
+Meydan okumayı kazandın!
+Geçilecek süre {t} idi. Tekrar dene!
+Duraklatıldı
+Devam
+Yarıştan çık
+Çıkarsan ödül yok. Takviyelerin geri gelir.
+Dükkân
+Çekirdek
+Cıvata
+İzle
+Al
+Bugün kalan: {n}
+Cıvata yarıştan gelir. Çekirdek boss'lardan, günlük işlerden ve sandıktan gelir.
+Yarın devam
+Günlük sandık
+{n}. gün
+Aç
+Açıldı. Sıradaki yarın gelir.
+Günlük işler
+Takla at: {n}
+Rakip parçala: {n}
+Yarış kazan: {n}
+Yarış bitir: {n}
+Sandık kap: {n}
+Topla
+Boss merdiveni
+{n}. tur
+Ayarlar
+Ses efektleri
+Müzik
+Titreşim
+İniş yardımı
+Dil
+Gizlilik
+Verilerimi sil
+Bu, telefonundaki ve Telegram bulutundaki garajını ve rekorlarını siler. Geri alınamaz.
+Her şey silindi.
+Ana ekrana ekle
+Nasıl oynanır
+Yarış: {r} · Galibiyet: {w} · Takla: {f} · Parçalanan: {k}
+Araban kendi gider. Havada dönmek için DÖN'ü basılı tut ve tekerleklerinin üstüne in. Her tam takla itiş verir. Halka kırmızı olunca ateş et. Yıldız kazan, barikatları kır, boss'u yen.
+Telefonunu yan çevir
+Çevrimdışısın. Oyun yine de çalışır.
+Tekrar çevrimiçi.
+Telefon depolaması dolu veya kapalı. İlerleme kaydedilmeyebilir.
+Yeni sürüm hazır.
+Güncelle
+Bu bağlantı çalışmadı.
+Şu an reklam yok. Sonra tekrar dene.
+Reklam erken kapatıldı, bu yüzden bu sefer ödül yok.
+Şu an reklam yok. Bu seferlik bizden!
+İlerlemen Telegram'dan geri yüklendi.
+Yarış yarıda kaldı. Takviyelerin geri geldi.
+Bazı resimler yüklenemedi. Bağlantını kontrol et.
+Hâlâ yükleniyor. Bağlantın yavaş olabilir.
+Bir şeyler ters gitti. İlerlemen güvende.
+Yeniden yükle
+Yeni misin? Yavaş kaynarım ama hızlı sürerim. Yetişmeye çalış!
+Spud'umu çizdin! Şimdi köpürüyorum. Çay bitiş çizgisinde.
+Tekerlek yuvarlak olmadan önce yarış kazanıyordum. Gel de bir şey öğren.
+Eller soğuk, motor sıcak. Yalnızca karımı göreceksin.
+Hiçbir şey hissetmem. Ne ayazı. Ne kazayı. Ne seni.
+Çocuklarım sana yenildi. Ben yenilmem. Kış hep birinci bitirir.
+Dur! Beni geçmenin ücreti ön tamponun.
+Kırmızı dur demek. Ben hep kırmızıyım. Sorunu görüyorsun.
+Bu yol benim, o köprü de, yakında araban da. Tekerleklerinle oy ver.
+...beni duyduğunda çoktan önde olacağım...
+Altı göz, ve hiçbiri senin kazandığını görmedi.
+Işığımı izle. Herkes izler. Arkadan.
+Merhaba dostum! Şansın hesaplanıyor... Ah. Ah hayır.
+kzzt- sen -kzzt- kaybettin -kzzt- sinyal...
+Birincilik bir. Sonunculuk sekiz. Ben Sıfır'ım. Bir düşün.
+Yarış. Takla. Hurda.
+Yarışa gir
+Meydan
+Bir pist rekoru gönder. Arkadaşın açar ve senin sürene karşı yarışır.
+Önce bir yarış bitir. En iyi sürelerin burada görünür.
+Gönder
+Arkadaş kodu
+Arkadaşının kodunu gir, ikiniz de {n} cıvata alın.
+Kodun
+Kendi kodun için oyunu Telegram'da aç.
+Zaten bir arkadaş kodu kullandın.
+Kodu gir
+Kullan
+Bu kod çalışmıyor. Harfleri kontrol et.
+Arkadaş bonusu: {n} cıvata!
+Arkadaşın da cıvatasını alsın diye teşekkür bağlantısı gönderilsin mi?
+Benimle Flipwreck oyna. Arkadaş kodum {c}.
+Kodunu kullandım. Cıvatalarını almak için bunu aç.
+Kendi çizimleri, müziği ve karakterleri olan özgün bir oyun.
+Boya
+Parçalar
+Şeritler
+Çıkartma
+Gövde
+Şerit
+Boya
+Altın Disk
+Beş Yıldız
+Testere
+Ağ
+Hale
+Biraz daha tutuş.
+Hafif ve bir tık daha hızlı.
+Tutuş ve yan zırh, ama ağır.
+Hafif, tutuşlu ve hızlı.
+Her şeyin en iyisi.
+Boğa Barı
+Dikenler
+Zincirler
+Boynuzlar
+Mermi Rafı
+Bayrak
+Yakıt Bidonu
+Şnorkel
+Kanat
+Kompresör
+Yüzgeçler
+Fabrika
+Kuşak
+İkili
+Çizik
+Alevler
+Damalı
+Yok
+Kurukafa
+Kıvılcım
+Yıldız
+Göz
+Pençe
+Taç
+Çıplak Yumruk
+Silah yok. Sadece sürüş ve takla.
+HOŞÇA KAL!
+TOZUMU YUT!
+BOŞLUĞA DİKKAT!
+BAK, YOL YOK!
+BAŞINA DİKKAT!
+Saçma Yağmuru
+Herkes aynı Saçma Tüfeği'ni alır.
+TEPEDEN AŞAĞI!
+ZİNCİRLENDİN!
+ZİNCİR KOPTU!
+Yere basma
+Hava direnci
+Ağırlık
+CANAVAR TAKLA!
+ÇILGIN TAKLA!
+EFSANE TAKLA!
+Yuvarlanan variller! Üstünden atla veya vur.
+Yolda cüruf var! Yakar ve hiç tutmaz.
+Yoldaki tahtalar ve variller hızını keser.
+Yavaş dönenler yerde havadakinden çok kazanır.
+Yol ayrımının ucunda frenle. Bazı sandıklar hemen altında asılı.
+Füzeler geniş patlar. Rakipler toplanınca ateşle.
+Kırmızı kartların kendi kuralı var. Girmeden önce oku.
+YENİLDİ
+Bütün ekip yoldan çekildi. Burada haber çabuk yayılır.
+Yeni ekip
+Yemek bitene kadar kantini işlettik. Şimdi kanyonu işletiyoruz, öğle yemeği de en yavaş olan.
+Bu geçidi artık kimse açmıyor. Böylesi hoşumuza gidiyor. Kardaki izler hep tek yöne gider: bize.
+Işıklar söndü, biz de kendi kurallarımızı koyduk. Her yol paralı, sen de ödemede geciktin.
+Bütün gün uyur, parlayan her şeye süreriz. Bu gece o sensin.
+İsim yok. Yüz yok. Bizden önce varacağın bir bitiş yok. Mesaj sonu.
+İleri
+ün +{n}%
+Arabasında geçen seferki göçükler duruyor.
+Boss'ları yen. Her yeni aşama daha çok öder.
+İndirdiğin taklalar nitronu doldurur. Çok takla, uzun itiş!
+Tekerleklerinin üstüne in. Tavanda duran araba kayıptır.
+Baştan
+Boss listesi
+{n}/{all} yenildi
+Sırada
+Bundan önce yenilecek boss: {n}
+{n}× yenildi. Artık daha tecrübeli.
+Geri
+Araba
+Silah
+Numara
+Yarıştığı yer
+Ödül
+Varil yuvarlar
+Yanan cüruf döker
+Çekme zinciri atar
+Kanyon
+Buz geçidi
+Ölü şehir
+Kumullar
+Her kamyon
+Soyulan küçük kamyon: {n}
+Soyulan orta kamyon: {n}
+Soyulan büyük kamyon: {n}
+Konvoy Soygunu
+Para kamyonlarını parçala, para senin. Çok kamyon, çok yıldız.
+Uzun Atış
+Herkes aynı Uzun Mızrak'ı alır.
+Karartma
+Herkes aynı Ark Bobini'ni alır. Motorlar duracak.
+Soyulan kamyon boştur. Fiyat etiketine bak, sıradakine vur.
+Sıcak Cüruf
+Herkes aynı Cüruf Püskürtücü'yü alır. Mesafeni koru.
+Büyük Patlama
+Herkes aynı Gümbürtü'yü alır. Arabalar uçacak.
+Aynı Araba
+Herkes {car} sürer, sen de. Yalnızca beceri sayılır.
+Çelik rampanın arkasında çoğu zaman çelik çadır olur. Uzak yanına in.
+Elektrik şok dalgası atar
+Şarj oluyor! Ateşlemeden uzaklaş.
+ÇARPILDIN!
+ZIRH GİTTİ!
+Kıvrılan duvar seni bir rafa geri atar. İn, dön ve boşluğu atla.
+Güç
+Kolay
+Denk
+Zor
+Acımasız
+Yarış seç
+Barikat
+Sert rakipler yolu kapattı. Geçmek için birinci bitir.
+Önce toplanacak yıldız: {n}
+Denemelerin yıprattı: −{n}
+BARİKAT KIRILDI!
+Barikat duruyor ama rakipler zayıfladı: −{n} güç. Takviyeler işe yarar.
+{name} kaçtı ama arabası hasar aldı: −{n} güç.
+{n}. aşama
+Sonraki yarış
+Tekrar dene
+Kır geç
+Barikata: {n}
+{name} için: {n}
+Barikat sana açık!
+Kazasız
+Taze başlangıç ×2
+×2 ödül: {n} kaldı
+Barikat ödülü
+Yol
+Yıldız için yarış. Zor yarışlar daha çok verir.
+Yıldızlar tamam mı? Barikat açılır. Kırmak için birinci bitir.
+Aşamanın sonunda boss bekler. Onu yen, daha zengin yarışlar açılsın.
+Rakipler
+Bedava
+Takviyeler
+Takviye bir yarış sürer. Yol zorlaşınca kullan.
+Reklam yalnızca bu işaretli düğmeye dokununca oynar.
+{t} sonra
+Eksik: {n}
+Dükkânı aç
+Sende: {n}
+Ana sayfa
+TEKRAR TEKERLEKTE!
+Arabayı geliştir veya takviye al.
+Günlük
+en çok
+4× can
+9 füze
+Büyük itiş
+Takas
+Formdasın: rakipler +{n}, ödül +{p}%
+Sonsuz Yol
+{n}. yol
+En iyi: {n}
+Sefer bitti
+Geçilen yol: {n}. Üç kalp, ve yeniden yola.
+{n}. yoldan sonra sandık:
+İlk üç devam eder. Her beşinci yolda boss var.
+Devam etmek istersen sefer başına bir ek kalp.
+Devam et
+Yeni sefer
+Şimdi çıkmak bir kalbe mal olur.
+{n}. yol: hiç bu kadar gitmemiştin!
+{n}. yol geride kaldı.
+Bir kalp gitti. Kalan: {n}
+DEVAM!
+BİR KALP EKSİK
+Yol sandığı
+Flipwreck'in Sonsuz Yol'unda {n}. yola ulaştım. Sen ne kadar gidersin?
+Flipwreck'te {name} yenildi. Sıra sende!
+Daha iyisini yapabilir misin?
+Sıra
+Takla
+Hurda
+Galibiyet
+Aşama
+Telegram'da gönder
+Hikâye
+Bağlantı
+Resim
+Kopyalandı
+Kopyalama burada engelli.
+Kopyalama engelli. Kod aşağıdaki kutuda: seç ve elle kopyala.
+Resim kaydedilemedi.
+Alevler
+Nitronun rengi. Yalnızca görünüş, ek hız yok.
+Kor
+Zehir
+Buz
+Gül
+Mor
+Altın
+Hayalet
+Bu işi değiştir (günde bir kez)
+Haftanın büyük sandığı
+Haftanın {n} gününde tüm işleri bitir.
+Tüm işler tamam! Hafta: {n}/{all}
+Sonraki yarış kendi başlasın
+Yedek
+Telegram içinde ilerlemen kendi Telegram depolamanda da tutulur. Bir kodla onu her yere taşıyabilirsin.
+Kodumu kopyala
+Kodu buraya yapıştır
+Geri yükle
+Bu, eksiksiz bir yedek kodu değil.
+Bu kodda {r} yarış ve {n}. aşama var. Bu telefondaki her şeyin yerine geçer. Devam mı?
+İlerlemen geri geldi.
+Telegram kopyası: yalnızca Telegram içinde
+Telegram kopyası: güncel
+Telegram kopyası: hazırlanıyor…
+Telegram kopyası: olmadı, yeniden deneniyor
+Sorun bildir
+Ne yaptığını ve ne olduğunu yaz. Bu teknik bilgiler sorunu bulmaya yardım eder. Adın içinde yok.
+Rapor yaz
+Bilgileri kopyala
+Oyunu tamamen kapatıp yeniden açmak çoğu zaman işe yarar.
+Kayıt yeniden çalışıyor.
+Tekrar hoş geldin!
+Uzakta geçen gün: {n}. Pip motoru sıcak tuttu ve sana bunu hazırladı.
+Flipwreck başka bir pencerede açıldı. İlerlemen karışmasın diye bu pencere durdu.
+Burada oyna

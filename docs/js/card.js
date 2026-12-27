@@ -1,0 +1,24 @@
+// The picture that goes with a shared result: 1080 x 1080 for chats, 1080 x 1920 for stories. Drawn on the phone from the game's own artwork, with the player's own car on it.
+import { asset } from './render.js';
+import { CONFIG } from './config.js';
+import { carById } from './data.js';
+import { carSprite, wheel, gunSprite, MOUNT } from './body.js';
+const load = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+// spec: { title, sub, big, facts: [[label, value]], env, car, look, wheel, gun, flame }
+export async function drawCard(o, story = false) {
+  const W = 1080, H = story ? 1920 : 1080, y0 = story ? 380 : 0, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d'), F = 'Russo, Mukta, sans-serif';
+  await Promise.all([document.fonts.load('60px Russo', o.title), document.fonts.load('700 60px Mukta', o.title)]).catch(() => { }); const [sky, far, near, icon] = await Promise.all([asset(o.env + '-sky'), asset(o.env + '-far'), asset(o.env + '-near'), 'assets/icon-192.png'].map(load));
+  const put = (s, x, y, size, col, al = 'left', max = 960) => { s = String(s); c.textAlign = al; do { c.font = `${size}px ${F}`; size -= 2; } while (size > 18 && c.measureText(s).width > max); c.lineJoin = 'round'; c.lineWidth = Math.max(6, size * .16); c.strokeStyle = '#1a1030'; c.strokeText(s, x, y); c.fillStyle = col; c.fillText(s, x, y); };
+  const box = (x, y, w, h, r) => { c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h); }, wide = (im, y, h) => { if (!im) return; const w = im.width * h / im.height; for (let x = -((w - W % w) / 2 % w); x < W; x += w) c.drawImage(im, x, y, w + 1, h); };
+  c.fillStyle = '#2a1f45'; c.fillRect(0, 0, W, H); if (sky) { const k = Math.max(W / sky.width, H / sky.height); c.drawImage(sky, (W - sky.width * k) / 2, 0, sky.width * k, sky.height * k); } wide(far, y0 + 370, 420); wide(near, y0 + 560, 330);
+  let g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#120c20e0'); g.addColorStop(story ? .4 : .34, '#120c2020'); g.addColorStop(story ? .6 : .7, '#120c2020'); g.addColorStop(1, '#120c20'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  // the road and the car on it
+  const road = y0 + 800; c.fillStyle = '#1c1230'; c.beginPath(); c.moveTo(0, road + 26); c.quadraticCurveTo(W * .5, road - 6, W, road - 70); c.lineTo(W, H); c.lineTo(0, H); c.fill(); c.strokeStyle = '#ffd95a'; c.lineWidth = 9; c.beginPath(); c.moveTo(0, road + 26); c.quadraticCurveTo(W * .5, road - 6, W, road - 70); c.stroke();
+  const S = story ? 5 : 4.3, spec = carById(o.car), body = carSprite(o.car, { col: o.look.col, stripe: o.look.stripe, scol: o.look.scol, decal: o.look.decal, parts: o.look.on }, S), wh = wheel(o.wheel, S), gun = gunSprite(o.gun, S); c.save(); c.translate(560, road - 12); c.rotate(-.07); const oy = -(spec.h + spec.r) * S;
+  { const x = -70 * S, f = o.flame || ['#fff7dc', '#ffd873', '#ff9a3c', '#c8553a', '#ff6a1f']; for (const [w, h, k, a] of [[430, 104, 4, .5], [370, 74, 2, .85], [250, 46, 1, .95], [140, 26, 0, 1]]) { c.globalAlpha = a; g = c.createLinearGradient(x - w, 0, x, 0); g.addColorStop(0, f[k] + '00'); g.addColorStop(.55, f[k]); c.fillStyle = g; c.beginPath(); c.moveTo(x, oy + 6 - h * .32); c.bezierCurveTo(x - w * .2, oy + 6 - h * .62, x - w * .55, oy + 10 - h * .3, x - w, oy + 26); c.bezierCurveTo(x - w * .55, oy + 10 + h * .4, x - w * .2, oy + 6 + h * .62, x, oy + 6 + h * .32); c.fill(); } c.globalAlpha = 1; }
+  const [gx, gy] = MOUNT[o.car]; c.drawImage(gun, (gx - 53) * S, oy + (gy - 28) * S); c.drawImage(body, -92 * S, oy - 62 * S); for (const a of spec.axles) c.drawImage(wh, (a - spec.r * 1.2) * S, oy + (spec.h + 1 - spec.r * 1.2) * S, spec.r * 2.4 * S, spec.r * 2.4 * S); c.restore();
+  put(o.title, 60, y0 + 124, story ? 150 : 78, '#ffd95a'); if (o.sub) put(o.sub, 60, y0 + (story ? 216 : 186), story ? 56 : 38, '#fff0dc'); if (o.big) put(o.big, 60, y0 + 330, 128, '#fff0dc');
+  const n = Math.min(3, o.facts.length), w = (960 - (n - 1) * 20) / n; o.facts.slice(0, 3).forEach(([label, v], i) => { const x = 60 + i * (w + 20); box(x, y0 + 852, w, 112, 20); c.fillStyle = '#2c2149f0'; c.fill(); c.strokeStyle = '#6a589a'; c.lineWidth = 3; c.stroke(); put(v, x + w / 2, y0 + 908, 46, '#5ef2c2', 'center', w - 30); put(label, x + w / 2, y0 + 946, 25, '#c9bbe6', 'center', w - 24); });
+  if (icon) { c.save(); box(60, y0 + 992, 60, 60, 14); c.clip(); c.drawImage(icon, 60, y0 + 992, 60, 60); c.restore(); } if (!story) put('FLIPWRECK', 138, y0 + 1036, 38, '#fff0dc'); if (CONFIG.bot) story ? put('t.me/' + CONFIG.bot, 140, y0 + 1040, 48, '#5fd8ff') : put('t.me/' + CONFIG.bot, 1020, y0 + 1036, 30, '#5fd8ff', 'right', 560); return cv;
+}
+export const jpeg = (cv, q = .88) => new Promise((ok, no) => cv.toBlob(b => b ? ok(b) : no(new Error('picture')), 'image/jpeg', q));

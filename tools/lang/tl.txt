@@ -1,0 +1,455 @@
+Karera
+Tara
+Garahe
+Menu
+Isara
+Oo
+Hindi
+Sige
+Dagdagan
+MAX
+Suot na
+Bilhin
+Mga armas
+Mga gulong
+Lakas ng putok
+Makina
+Nitro
+Baluti
+Rivet Gun
+Scattergun
+Long Lance
+Slag Sprayer
+Thumper
+Arc Coil
+Mahabang sinturon ng rivet. Idiin ang BARIL at tutukan ang target.
+Pitong mabigat na bala. Mabagsik sa malapitan.
+Isang mabigat na tira mula sa malayo.
+Mainit na slag na umaarko, dumidikit at patuloy na sumusunog.
+Pagsabog na nagpapalipad ng kotse at sumisira ng kahoy.
+Kuryenteng nagpapatay ng makina at tumatalon sa susunod na kotse.
+Pangkalye
+Matinik
+Porcupine
+Makinis
+Turbina
+Bilog. Iyon lang.
+Mas kapit sa paakyat, medyo mabigat.
+Mas malakas ang hila at may kaunting baluti.
+Magaan, may mahabang kambyo para sa bilis.
+Bilis, kapit at baluti.
+Kalasag
+Mga missile
+N2O Tank
+400% buhay. Bumabalik sa mga gulong
+Missile ang unang 9 mong putok
+Mahabang tulak sa simula, mas malaking tangke buong karera
+Gusto mo ba ito?
+{what} sa halagang {price}
+Kulang pa
+Sa iyo na ang {what}!
+Karera
+Jackpot
+Todo Apoy
+Heavy Metal
+Sprint Cars
+Tapusin nang pinakamataas na kaya mo.
+Malaking premyo. Ang ika-1 lang ang babayaran.
+Naka-boost ang lahat buong karera.
+Laban sa matitibay at mabibigat na makina.
+Laban sa pinakamabilis na kotse.
+Hamon
+Talunin ang {t}
+Rekord
+Wala pang rekord
+Panalong kailangan pa: {n}
+Handa na ang boss!
+Harapin ang boss
+Mauna kay {name} sa finish.
+Naglo-load
+Matibay sa tama ang mabibigat na kotse pero mabagal umakyat.
+Sa ere, parang jet ang nitro. Itutok ang nguso kung saan mo gustong pumunta.
+Bilis lang ang humahawak sa iyo sa loob ng ring. Dadaan sa ilalim ang mabagal.
+Naghahagis ng kadena ang mga lider. Humila nang todo gamit ang nitro para maputol.
+Umiikot pa ang kahon pagkakuha mo. Saka ito magbabayad.
+Ginagawang taas ng tore ang bilis mo. Pumasok nang mabilis at mag-flip paakyat.
+Gumuguho sa likod mo ang bulok na tulay. Huwag huminto doon.
+Ikot
+Preno
+Baril
+Bala
+Buhay
+SIMULA
+DULO
+GO!
+Nasa ere ka! Idiin ang IKOT para mag-flip.
+May kalaban sa abot. Pindutin ang BARIL!
+FLIP!
+DOBLENG FLIP!
+TRIPLENG FLIP!
+ULTRA FLIP!
+WASAK!
+PATAY ANG ILAW!
+PAALAM!
+ARAY!
+DUROG!
+KAYA MO YAN!
+UBOS ANG BALA
+Ika-1
+Ika-2
+Ika-3
+Ika-4
+Ika-5
+Ika-6
+Ika-7
+Ika-8
+Puwesto
+Driver
+Oras
+Mga gantimpala
+{p} puwesto
+Winasak na kotse: {n}
+Mga flip: {n}
+Nakuhang bolt
+Bagong rekord sa track
+Premyo sa boss
+Kabuuan
+Oras mo
+Rekord sa track
+Susunod
+Talo na ang boss
+Doblehin
+Nadoble!
+Ulitin
+Ibahagi
+Ikaw
+Natapos ko ang {track} sa {t}. Kaya mo bang talunin?
+Natalo mo ang hamon!
+Ang oras na tatalunin ay {t}. Subukan ulit!
+Naka-pause
+Ituloy
+Umalis sa karera
+Walang gantimpala kapag umalis. Babalik ang mga booster mo.
+Tindahan
+Core
+Bolt
+Panoorin
+Kunin
+Natitira ngayon: {n}
+Sa karera galing ang bolt. Sa boss, gawain at pang-araw na kahon galing ang core.
+Bukas ulit
+Kahon ngayong araw
+Araw {n}
+Buksan
+Nabuksan na. Bukas ang susunod.
+Mga gawain
+Mag-flip: {n}
+Wasakin ang kalaban: {n}
+Manalo sa karera: {n}
+Tapusin ang karera: {n}
+Kumuha ng kahon: {n}
+Kunin
+Hagdan ng boss
+Ikot {n}
+Mga setting
+Mga tunog
+Musika
+Vibration
+Tulong sa paglapag
+Wika
+Privacy
+Burahin ang data ko
+Buburahin nito ang garahe at mga rekord mo sa teleponong ito at sa Telegram cloud mo. Hindi na maibabalik.
+Nabura na ang lahat.
+Idagdag sa home screen
+Paano maglaro
+Karera: {r} · Panalo: {w} · Flip: {f} · Winasak: {k}
+Kusang umaandar ang kotse mo. Idiin ang IKOT para umikot sa ere at lumapag sa mga gulong. May tulak ang bawat buong flip. Bumaril kapag pula ang bilog. Mag-ipon ng bituin, basagin ang harang, talunin ang boss.
+Itagilid ang telepono
+Offline ka. Gumagana pa rin ang laro.
+Online na ulit.
+Puno o naka-block ang storage ng telepono. Baka hindi masave ang progreso.
+May bagong bersyon na.
+I-update
+Hindi gumana ang link na iyon.
+Walang ad ngayon. Subukan mamaya.
+Maagang isinara ang ad, kaya walang gantimpala ngayon.
+Walang ad ngayon. Sagot na namin ito!
+Naibalik ang progreso mo mula sa Telegram.
+Naputol ang karera. Nabalik ang mga booster mo.
+May mga larawang hindi na-load. Tingnan ang koneksyon.
+Naglo-load pa. Baka mabagal ang koneksyon mo.
+May nangyaring mali. Ligtas ang progreso mo.
+I-reload
+Bago ka? Mabagal akong kumulo, pero mabilis magmaneho. Humabol ka!
+Ginasgasan mo si Spud ko! Umuusok na ako. Sa finish line ang tsaa.
+Nananalo na ako bago pa bumilog ang gulong. Halika, may matututunan ka.
+Malamig ang kamay, mainit ang makina. Niyebe ko lang ang makikita mo.
+Wala akong nararamdaman. Hindi ang lamig. Hindi ang bangga. Hindi ikaw.
+Natalo mo ang mga anak ko. Ako, hindi. Laging una ang taglamig.
+Tigil! Ang bayad para lumampas ay ang bumper mo.
+Pula ay tigil. Lagi akong pula. Kita mo ang problema.
+Akin ang daang ito, ang tulay, at malapit na ang kotse mo. Bumoto gamit ang gulong.
+...maririnig mo ako kapag nauna na ako...
+Anim na mata at wala ni isa ang nakakitang nanalo ka.
+Sundan ang ilaw ko. Ganoon ang lahat. Mula sa likod.
+Kumusta, kaibigan! Kinukuwenta ang tsansa mo... Ay. Ay naku.
+kzzt- talo -kzzt- ka -kzzt- signal...
+Ang una ay isa. Ang huli ay walo. Ako si Zero. Isipin mo iyon.
+Kumarera. Mag-flip. Mangwasak.
+Kumarera na
+Mga hamon
+Magpadala ng rekord. Bubuksan ito ng kaibigan mo at lalabanan ang oras mo.
+Tumapos muna ng karera. Dito lalabas ang pinakamabilis mong oras.
+Ipadala
+Friend code
+Ilagay ang code ng kaibigan at pareho kayong may {n} bolt.
+Code mo
+Buksan ang laro sa Telegram para sa sarili mong code.
+Nakagamit ka na ng code ng kaibigan.
+Ilagay ang code
+Gamitin
+Hindi gumagana ang code. Tingnan ang mga letra.
+Bonus sa kaibigan: {n} bolt!
+Padalhan ang kaibigan mo ng link ng pasasalamat para makuha rin niya ang bolt?
+Laro tayo ng Flipwreck. Friend code ko: {c}.
+Ginamit ko ang code mo. Buksan ito para makuha ang bolt mo.
+Orihinal na laro na may sariling guhit, musika at tauhan.
+Pintura
+Mga piyesa
+Mga guhit
+Mga sticker
+Katawan
+Guhit
+Pinturahan
+Gintong Disc
+Limang Bituin
+Lagari
+Sapot
+Halo
+Kaunting dagdag na kapit.
+Magaan at mas mabilis nang kaunti.
+May kapit at baluti sa gilid, pero mabigat.
+Magaan, makapit at mabilis.
+Pinakamaganda sa lahat.
+Bull Bar
+Mga tinik
+Mga kadena
+Mga sungay
+Bala Rack
+Bandila
+Lata ng Gas
+Snorkel
+Pakpak
+Blower
+Palikpik
+Pabrika
+Sinturon
+Dalawa
+Hiwa
+Apoy
+Dama
+Wala
+Bungo
+Kislap
+Bituin
+Mata
+Kuko
+Korona
+Walang Armas
+Walang baril. Maneho at flip lang.
+PAALAM NA!
+KAIN ALIKABOK!
+INGAT SA BANGIN!
+HALA, WALANG DAAN!
+INGAT SA ULO!
+Buckshot
+Iisang Scattergun ang lahat.
+SOBRA NA!
+NAKAKADENA!
+PUTOL ANG KADENA!
+Diin sa lupa
+Hatak ng hangin
+Bigat
+HALIMAW NA FLIP!
+BALIW NA FLIP!
+ALAMAT NA FLIP!
+May gumugulong na bariles! Talunan o barilin.
+May slag sa daan! Nakakapaso at walang kapit.
+Binabagalan ka ng mga tabla at bariles sa daan.
+Mas kikita sa lupa ang mabagal umikot.
+Magpreno sa bungad ng sangandaan. May kahong nakasabit sa ilalim.
+Malawak sumabog ang missile. Iputok kapag nagkukumpol ang kalaban.
+May sariling patakaran ang mga pulang kard. Basahin muna.
+TALO NA
+Wala na sa daan ang buong grupo. Mabilis kumalat ang balita dito.
+Bagong grupo
+Kami ang nagpatakbo ng kantina hanggang maubos ang pagkain. Ngayon amin ang bangin, at tanghalian ang pinakamabagal.
+Wala nang naglilinis ng daang ito. Gusto namin iyon. Isa lang ang tungo ng bakas sa niyebe: sa amin.
+Namatay ang ilaw, kaya gumawa kami ng sariling batas. May bayad ang bawat daan, at huli ka na.
+Tulog kami buong araw at hinahabol ang kahit anong kumikinang. Ngayong gabi, ikaw iyon.
+Walang pangalan. Walang mukha. Walang finish line na mauuna ka. Tapos ang mensahe.
+Susunod
+sikat +{n}%
+May yupi pa ang kotse niya mula noong huli.
+Talunin ang mga boss. Mas malaki ang bayad sa bawat bagong yugto.
+Pinupuno ng nailapag na flip ang nitro. Mas maraming flip, mas mahabang tulak!
+Lumapag sa mga gulong. Talo ang kotseng nakataob.
+Ulitin
+Listahan ng boss
+{n} sa {all} ang talo na
+Ngayon
+Mga boss na mauuna rito: {n}
+Natalo nang {n}×. Mas matalino na siya ngayon.
+Bumalik
+Kotse
+Armas
+Diskarte
+Kumakarera sa
+Premyo
+Naghuhulog ng bariles
+Nagbubuhos ng nagbabagang slag
+Naghahagis ng kadena
+Bangin
+Daang yelo
+Patay na lungsod
+Buhanginan
+Bawat trak
+Nanakawang maliit na trak: {n}
+Nanakawang katamtamang trak: {n}
+Nanakawang malaking trak: {n}
+Nakaw sa Konboy
+Wasakin ang mga trak ng pera at iyo ang laman. Mas maraming trak, mas maraming bituin.
+Malayong Tira
+Iisang Long Lance ang lahat.
+Blackout
+Iisang Arc Coil ang lahat. Mamamatay ang mga makina.
+Walang laman ang nanakawang trak. Hanapin ang presyo at tirahin ang susunod.
+Mainit na Slag
+Iisang Slag Sprayer ang lahat. Dumistansya ka.
+Big Bangs
+Iisang Thumper ang lahat. Lilipad ang mga kotse.
+Parehong Gulong
+{car} ang minamaneho ng lahat, pati ikaw. Galing lang ang mahalaga.
+Madalas may toldang bakal sa likod ng rampang bakal. Lumapag sa kabilang panig.
+Nagpapakawala ng alon ng kuryente
+Nagkakarga siya! Lumayo bago pumutok.
+NAKURYENTE!
+WALA NANG BALUTI!
+Ibinabalik ka sa istante ng pader na nakakurba. Lumapag, umikot, at talunin ang puwang.
+Lakas
+Madali
+Patas
+Mahirap
+Mabagsik
+Pumili ng karera
+Harang
+Isinara ng malalakas na kalaban ang daan. Mauna para makalusot.
+Bituing kailangan muna: {n}
+Napagod na sa mga subok mo: −{n}
+BASAG ANG HARANG!
+Matibay pa ang harang, pero mas mahina na ang kalaban: −{n} lakas. Makakatulong ang booster.
+Nakatakas si {name}, pero nasira ang kotse: −{n} lakas.
+Yugto {n}
+Susunod na karera
+Subukan ulit
+Basagin
+Papunta sa harang: {n}
+Papunta kay {name}: {n}
+Bukas na ang harang para sa iyo!
+Walang sira
+Sariwang simula ×2
+×2 gantimpala: {n} pa
+Premyo sa harang
+Ang daan
+Kumarera para sa bituin. Mas marami sa mahirap na karera.
+Sapat na ang bituin? Bukas ang harang. Mauna para mabasag ito.
+Naghihintay ang boss sa dulo ng yugto. Talunin siya at bubukas ang mas mayamang karera.
+Kalaban
+Libre
+Mga booster
+Isang karera lang ang booster. Gumamit kapag mahirap ang daan.
+Tutugtog lang ang ad kapag pinindot mo ang button na may ganitong tanda.
+Sa loob ng {t}
+Kulang pa: {n}
+Buksan ang tindahan
+Mayroon ka: {n}
+Home
+BALIK SA GULONG!
+I-upgrade ang kotse o gumamit ng booster.
+Araw-araw
+hanggang
+4× buhay
+9 na missile
+Mas malaking tulak
+Palit
+Mainit ka: kalaban +{n}, premyo +{p}%
+Endless na Daan
+Daan {n}
+Pinakamalayo: {n}
+Tapos na ang takbo
+Nadaanang daan: {n}. Tatlong puso, at larga na ulit.
+Kahon pagkatapos ng daan {n}:
+Tuloy ang unang tatlo. May boss sa bawat ikalimang daan.
+Isang dagdag na puso bawat takbo, kung gusto mong tumuloy.
+Tumuloy
+Bagong takbo
+Isang puso ang kapalit ng pag-alis ngayon.
+Daan {n}: pinakamalayo mo na!
+Nalampasan na ang daan {n}.
+Nabawasan ng isang puso. Natitira: {n}
+TULOY!
+BAWAS ISANG PUSO
+Kahon sa daan
+Umabot ako sa daan {n} sa Endless na Daan ng Flipwreck. Gaano kalayo ang kaya mo?
+Tinalo ko si {name} sa Flipwreck. Ikaw naman!
+Kaya mo bang higitan?
+Puwesto
+Flip
+Winasak
+Panalo
+Yugto
+Ipadala sa Telegram
+Story
+Kopyahin
+Larawan
+Nakopya
+Naka-block ang pagkopya dito.
+Naka-block ang pagkopya. Nasa kahon sa ibaba ang code: piliin at kopyahin nang mano-mano.
+Hindi masave ang larawan.
+Apoy
+Ang kulay ng nitro mo. Itsura lang, walang dagdag na bilis.
+Liyab
+Lason
+Yelo
+Rosas
+Lila
+Ginto
+Multo
+Palitan ang gawain (isang beses sa isang araw)
+Malaking kahon ng linggo
+Tapusin ang lahat ng gawain sa {n} araw ng linggo.
+Tapos lahat ng gawain! Linggo: {n}/{all}
+Kusang magsisimula ang susunod na karera
+Backup
+Sa loob ng Telegram, nakatago rin ang progreso mo sa sarili mong Telegram storage. Sa code, madadala mo ito kahit saan.
+Kopyahin ang code ko
+I-paste ang code dito
+Ibalik
+Hindi ito kumpletong backup code.
+May {r} karera at yugto {n} ang code na ito. Papalitan nito ang lahat sa teleponong ito. Ituloy?
+Nabalik na ang progreso mo.
+Kopya sa Telegram: sa loob lang ng Telegram
+Kopya sa Telegram: bago
+Kopya sa Telegram: ginagawa…
+Kopya sa Telegram: hindi natuloy, sinusubukan ulit
+Mag-ulat ng problema
+Sabihin kung ano ang ginawa mo at ano ang nangyari. Makakatulong ang mga detalyeng ito. Wala rito ang pangalan mo.
+Sumulat ng ulat
+Kopyahin ang detalye
+Madalas nakakatulong ang isara nang buo ang laro at buksan ulit.
+Gumagana na ulit ang pag-save.
+Maligayang pagbabalik!
+Araw na wala ka: {n}. Pinainit ni Pip ang makina at inihanda ito para sa iyo.
+Nabuksan ang Flipwreck sa ibang window. Huminto ang isang ito para hindi maghalo ang progreso mo.
+Dito maglaro

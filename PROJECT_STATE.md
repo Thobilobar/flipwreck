@@ -1,6 +1,6 @@
 # Project state (public-safe)
 
-**Version** 2.0.0, 27 December 2026. Live: https://thobilobar.github.io/flipwreck/ - bot: https://t.me/FlipwreckGameBot
+**Version** 2.1.0, 27 December 2026. Live: https://thobilobar.github.io/flipwreck/ - bot: https://t.me/FlipwreckGameBot
 
 ## Decisions
 - Name Flipwreck: quick web search found no racing game with it. No trademark search was done.
@@ -9,8 +9,22 @@
 - Rival strength follows the place on the road (see 2.0.0), not the player's car, so every upgrade is felt. It only bends at the edges: never more than 85 to 115 Power above the car.
 - No server: currencies have no real value, so ad rewards are given on the phone. A server is needed before any leaderboard with prizes, or anything worth money.
 - Saves are plain JSON, validated field by field, with a backup copy and a Telegram cloud copy. Not encrypted: there is nothing of value to protect.
-- Languages: en, ru, pt, es, id, hi. Machine-written; need a native speaker's look. Car, track, driver and boss names stay in English.
+- Languages: en, ru, pt, es, id, hi, tr, uk, tl (Filipino). Machine-written; need a native speaker's look. Car, track, driver and boss names stay in English.
 - Results show the 8 racers of that race, not a world ranking.
+
+## 2.1.0: what the owner's chess app does well, rewritten for this game
+Source: the owner's own code only. Nothing of its third-party engines, no IDs, no server, no artwork, no text. Its Worker and database are not used.
+**Ads.** `mediation.js` deals views out in turns of two per network, over midnight too; a network with nothing to show rests 1, 4, 15, then 45 minutes; a falling price ends a turn early. `networks.js` watches whether an ad really appeared, copes with networks that never answer, and gives RichAds a page of its own (`adframe.html`), because it listens to every tap on the page it runs in. Owner's check: `t.me/FlipwreckGameBot?startapp=adcheck`. With ads on, the policy still forbids inline scripts and eval. The rule stays: an ad only starts from a tap on an offer.
+**Saving.** `keep.js`: the Telegram copy is packed, cut into pieces of 4000 characters, two sets take turns, so a broken write never harms the last good copy. Retries, "erased here" reaches the copy later if Telegram is silent, 2.0 copies are read. Backup code in Settings. One window saves at a time. A full phone is told once and tried again.
+**Start and faults.** `boot.js` fetches broken program files again once in ten minutes and lets a waiting new version take over before the game starts. `help.js`: problem report without personal data (`support` in `config.js`; a t.me link works there too).
+**Telegram.** Android's buttons are hidden again after touches, their strip is remembered and kept free, sizes are asked for again after coming back, Telegram's own Settings button works.
+**Endless Road** (`endless.js`, from the idea of The Climb): three hearts, top three goes on, twist on every second road, boss on every fifth, one extra heart per run for 15 cores. Rivals start 62 Power under the car the run began with and gain 7 a road. A crate on every fifth road, the big one only for new ground. It never touches stars, form or boosters. Opens after 3 races. Real-button robot: a normal driver got to road 25, a strong one was stopped at 4 and 15.
+**Coming back.** Crate for five days with all jobs done, one job swap a day, a present after three days away, reopening within 20 minutes returns to the last screen.
+**Next race** presses itself after 8 seconds: only after a race that was really driven, only when nothing else waits (upgrade, job, roadblock, boss, crate), any touch stops it, switch in Settings.
+**Sharing** (`share.js`, `card.js`): a drawn picture with the player's own car. Telegram apps cannot hand over a picture without a server, so there it is link, story (`assets/story.jpg`) and copy.
+**Garage**: seven nitro flames for cores, looks only. Tiles now also show when a wheel or gun would lower Power.
+**Left out on purpose**: weekly board, photo messages with buttons, bot replies, server-confirmed rewards (each needs its own Worker and database), automatic ads, save encryption, light themes.
+Language files for tr, uk and tl have one phrase per line.
 
 ## 2.0.0: the road, Power, optional ads, new economy, new menus
 **Road** (`data.js`: `legsOf, starsFor, legPower, needOf, gateNeed`). A stage = one boss. It has 2 to 4 legs. Races give stars (easy up to 2, normal 3, hard 4), a full bar opens the gate at the end of the leg. Gates are roadblocks (finish 1st), the last one is the boss (finish ahead of the boss). 55 gates in a lap, about one a day.
@@ -105,10 +119,10 @@ Method: all game code read (body.js and ink.js, which only draw car art, were re
 - Track records and dare links from 1.0 are dropped (the tracks changed). Everything else in old saves is kept.
 
 ## Public IDs to fill in (docs/js/config.js)
-AdsGram block IDs, Monetag zone, RichAds pubId and appId.
+AdsGram block IDs, Monetag zone, RichAds pubId and appId. Use new blocks made for Flipwreck, never those of another app.
 
 ## Untested
-Real phones, real Telegram, live ads. RichAds does not document what its promise returns, so its adapter treats "resolved" as watched.
+Real phones, real Telegram, live ads. The three networks were only tested against stand-ins. Turkish, Ukrainian and Filipino need a native speaker's look.
 
 ## Next
-Phone test, then ads. Ideas: world leaderboard (Cloudflare Worker), picture share cards, more tracks.
+Phone test, then ads. Ideas: weekly board and photo messages (own Cloudflare Worker), more tracks.
