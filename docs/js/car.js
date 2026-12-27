@@ -5,7 +5,7 @@ import { clamp, wrapPi } from './rng.js';
 export const G = 590, SUSP = 9, DRAG = 5e-5;
 const K = 420, C = 30, ROLL = 10; // springs per unit of design mass; ROLL = air resistance to spinning
 export function makeCar(spec, st) {
-  const c = { spec, st, x: 0, y: 0, a: 0, vx: 0, vy: 0, w: 0, px: 0, py: 0, pa: 0, life: 100, alive: true, dead: 0, inv: 0, nos: 0, boostKind: 0, air: 0, spin: 0, flips: 0, ground: false, roofT: 0, stuckT: 0, spinW: 0, burn: 0, burnBy: null, stall: 0, comp: [0, 0], inTurn: 0, inBrake: false, throttle: 1, mu: 1, finish: 0, gs: 0, loop: 0 };
+  const c = { spec, st, x: 0, y: 0, a: 0, vx: 0, vy: 0, w: 0, px: 0, py: 0, pa: 0, life: 100, alive: true, dead: 0, inv: 0, nos: 0, boostKind: 0, air: 0, spin: 0, flips: 0, ground: false, roofT: 0, stuckT: 0, spinW: 0, burn: 0, burnBy: null, stall: 0, comp: [0, 0], inTurn: 0, inBrake: false, throttle: 1, mu: 1, finish: 0, gs: 0, gu: 0, turns: 0, set: 0, loop: 0 };
   // body points: roof back, roof front, nose, tail
   const h = spec.h; c.body = [[-spec.wb * .62, -h * 1.25], [spec.wb * .35, -h * 1.35], [spec.wb * 1.32, -2], [-spec.wb * 1.35, -4]];
   return c;
@@ -80,12 +80,15 @@ export function stepCar(c, t, dt, ev) {
   }
   c.ground = wheels > 0;
   if (wheels) {
-    if (c.air > .12) { const n = Math.floor((Math.abs(c.spin) + .9) / (2 * Math.PI)); const good = wheels === 2 || Math.abs(wrapPi(c.a - c.gs)) < .9; if (n > 0 && good) { c.flips += n; ev('flip', n); } if (c.air > .35) ev('land', c.hit || 0); }
-    if (wheels === 2 || c.air > .12) { c.air = 0; c.spin = 0; }
+    // A flip is a full turn measured against the road, from one settled landing to the next. A wheel or a nose that touches
+    // first, a skim over a rock, or a slope that differs from the take-off cannot cost the driver a turn.
+    if (c.air > .35) ev('land', c.hit || 0); if (c.air > .12 || wheels === 2) c.air = 0;
+    c.gu += wrapPi(c.gs - c.gu); const rel = c.a - c.gu, k = Math.round(rel / (2 * Math.PI)), up = Math.abs(rel - k * 2 * Math.PI) < .9; c.set = up ? c.set + dt : 0;
+    if (up && (wheels === 2 || c.set > .07)) { const n = Math.abs(k - c.turns); c.turns = k; if (n) { c.flips += n; ev('flip', n); } c.spin = 0; }
     // riding a ring upside down
     if (side === 3 && Math.abs(wrapPi(c.gs)) > 2.4) { if (!c.loop) { c.loop = 1; ev('loop', 1); } } else if (Math.abs(wrapPi(c.gs)) < .7) c.loop = 0;
     c.w += c.inTurn * 5 * dt; if (wheels === 1) c.w *= Math.exp(-1.5 * dt); c.hit = 0;
-  } else { // gyro against air: spin settles where torque and air resistance balance, sooner for a light car
+  } else { c.set = 0; // gyro against air: spin settles where torque and air resistance balance, sooner for a light car
     c.air += dt; let T = c.inTurn * st.turn * ROLL; if (!c.inTurn && c.assist && c.air > .1) { const e = wrapPi((c.landA ?? 0) - c.a); if (Math.abs(e) < 1.25) T = clamp(e * 2.4, -1.4, 1.4) * ROLL * c.assist; }
     c.w += (T - c.w * (c.inTurn ? ROLL : 6.5)) / st.J * dt; c.spin += c.w * dt;
   }

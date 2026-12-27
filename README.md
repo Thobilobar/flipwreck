@@ -33,7 +33,7 @@ Any edit inside `docs` needs a build, or phones with a saved copy will ignore it
 | `tools/lang/` | translations. Edit the text files, then `node tools/lang.mjs` |
 
 ## Switch on ads
-In `docs/js/config.js` fill in the public IDs, set `enabled: true`, raise the version, update `docs/privacy.html`, then publish.
+In `docs/js/config.js` fill in the public IDs (REWARD blocks only: the game has no automatic ads), check the daily limits in `offers`, set `enabled: true`, raise the version, update `docs/privacy.html`, then publish.
 Never put a bot token or any secret in this folder: everything here is public.
 
 Fonts are under the SIL Open Font License (see `NOTICE`). No licence is granted for the code or artwork.

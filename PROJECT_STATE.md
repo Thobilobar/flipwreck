@@ -1,16 +1,29 @@
 # Project state (public-safe)
 
-**Version** 1.9.0, 26 December 2026. Live: https://thobilobar.github.io/flipwreck/ - bot: https://t.me/FlipwreckGameBot
+**Version** 2.0.0, 27 December 2026. Live: https://thobilobar.github.io/flipwreck/ - bot: https://t.me/FlipwreckGameBot
 
 ## Decisions
 - Name Flipwreck: quick web search found no racing game with it. No trademark search was done.
 - Modelled on the structure of a classic side-view combat racer. All names, art, sound, text, tracks and characters are original.
 - Landscape game. When the phone is upright the page rotates itself 90 degrees, so it works with auto-rotate off. Computers are never rotated.
-- Rival strength: half follows ladder progress, half follows the player's car, so upgrades always help.
+- Rival strength follows the place on the road (see 2.0.0), not the player's car, so every upgrade is felt. It only bends at the edges: never more than 85 to 115 Power above the car.
 - No server: currencies have no real value, so ad rewards are given on the phone. A server is needed before any leaderboard with prizes, or anything worth money.
 - Saves are plain JSON, validated field by field, with a backup copy and a Telegram cloud copy. Not encrypted: there is nothing of value to protect.
 - Languages: en, ru, pt, es, id, hi. Machine-written; need a native speaker's look. Car, track, driver and boss names stay in English.
 - Results show the 8 racers of that race, not a world ranking.
+
+## 2.0.0: the road, Power, optional ads, new economy, new menus
+**Road** (`data.js`: `legsOf, starsFor, legPower, needOf, gateNeed`). A stage = one boss. It has 2 to 4 legs. Races give stars (easy up to 2, normal 3, hard 4), a full bar opens the gate at the end of the leg. Gates are roadblocks (finish 1st), the last one is the boss (finish ahead of the boss). 55 gates in a lap, about one a day.
+**Power** (`powerOf` in `sim.js`): one number for a car, fitted to about 15,000 simulated races, so equal Power is an even race. `speedFor` turns the Power of a race into the speed the rivals' real cars need. Nothing in the driving reads it.
+**Artificial hardness, and how it fades.** A roadblock stands 75 Power above its leg: a level player wins about 1 in 6 without boosters, about half with one, about two thirds with two. Every lost try takes 15 off for good. `form` (-80 to 70): winners meet stronger rivals for more prize money, a run of bad races makes rivals ease off, and after two bad races every finish is worth a star. Nobody can get stuck.
+**Boosters** cost 12 cores, are kept in a bag (`S.stock`), last one race, and come back if a race is cut off (`S.out`). Measured value: Missiles and N2O about 50 Power, Shield about 25 (more for people who crash).
+**Ads** only start from a tap on an offer: cores, bolts or a booster (shop, "not enough" sheet, booster sheet). No automatic ads, no ad on the results screen. Limits in `config.js` `ads.offers`: 3 a day each, 8 a day in all, waits of 2, 4, 6, 10, 15, 25, 40 minutes. While ads are off the same buttons give one free gift a day each. If no ad can be found, one gift a day is given anyway.
+**Economy**, checked with whole simulated careers at 8 races a day (physics, not a formula): last boss after about 75 days without ads, 60 to 73 with 3 ads a day, 62 at the daily maximum (before `form` was added); a weak driver is slower and never went more than 1 to 3 days without passing a gate. At 5 races a day about 100 days. First 5 races of a day pay double. Gifts and prizes grow with the stage (`stagePay`).
+**Menus**: home hub, race select with the gate as first card, shop screen, daily sheet, road sheet, results with Next race (`autoRace`: another place, difficulty by recent results). Same top line everywhere: back left, money right, main button bottom right.
+**Flips**: a flip is now counted by the car's turn relative to the road under it. Before, touching the ground with one wheel or landing on a slope could reset the count (28% of landed turns were lost). Test: every landed turn counts.
+**Upgrade steps** are finer and the cars further apart; every step, wheel and gun adds Power. Wrecking a rival gives nitro. Speeds of the mid-ladder car still match the measured numbers (`tests/feel.mjs`).
+**Updates**: every script and style address carries its hash (import map in `index.html`, made by the build), so a browser can never mix two versions.
+**Saves** are version 6. Wins of the old ladder become a place on the road.
 
 ## 1.9.0: switchbacks, shock wave, silver armour, hollow logs
 - From the clips (Thunder God boss and heist, Berserker; Valkyrie was a repeat).
@@ -85,7 +98,7 @@ Method: all game code read (body.js and ink.js, which only draw car art, were re
 ## 1.1.0: driving rebuilt from measurements
 - Four gameplay recordings were tracked frame by frame. Units: one car length = 130. Targets live in `tests/feel.mjs`: gravity 590, cruise 1400-1660, nitro 2600, one turn .8-1 s, boost fades 1050 per second, car sits at 19% of the screen at speed and takes 8.8% of its width.
 - Tracks are 100-130k units (75-110 s), with long hills, timber roads, rock shelves, mesas, peaks, gaps and bridges that fall behind you.
-- Crates roll for 1.9 s before paying out. Shield = 400% life. Missiles = first 5 shots. Nitro burns from the countdown.
+- Crates roll for 1.9 s before paying out. Shield = 400% life. Missiles = first 9 shots. Nitro burns from the countdown.
 - Garage: paint, stripes, decals, parts per car. Upgrade steps differ per car. Cars from Drayman up also cost cores.
 - Friend codes work without a server: the friend is paid through a thank-you link. They can be cheated; bolts are worth nothing outside the game.
 - Fixed: rivals crossing the line after you got your time and could be ranked above you.
