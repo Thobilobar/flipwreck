@@ -20,4 +20,4 @@ for ($i = 1; $i -le 5 -and -not $ok; $i++) {
   if (-not $ok -and $i -lt 5) { Write-Host "Upload did not get through (try $i of 5). Trying again in 10 seconds..." -ForegroundColor Yellow; Start-Sleep -Seconds 10 }
 }
 if (-not $ok) { Write-Host "Upload failed. Your changes are saved here. Check the connection and start PUBLISH.cmd again." -ForegroundColor Red; exit 1 }
-Write-Host "Done. The site updates in 1 to 3 minutes. Players may see it the second time they open the game." -ForegroundColor Green
+Write-Host "Done. Cloudflare and GitHub both update in 1 to 3 minutes. Players may see it the second time they open the game." -ForegroundColor Green

@@ -27,8 +27,8 @@
   window.addEventListener('error', function (e) { var t = e.target; if (window.__up) return; if (t && t.tagName === 'SCRIPT') { if (t.type === 'module') repair(1); } else if (e.message && (!e.filename || e.filename.indexOf(location.origin) === 0)) repair(4); }, true);
   setTimeout(function () { say(0); }, 7000); setTimeout(function () { say(navigator.onLine === false ? 1 : 0, true); }, 25000);
   /* A new version that waits on the phone is used now, not at some later start. If that did not work twice, the game starts with what is here. */
-  window.__ready = Promise.resolve();
-  if (sw && sw.controller) window.__ready = sw.getRegistration().then(function (r) {
+  window.__ready = window.__hop || Promise.resolve(); /* __hop: moving to the main address, see tools/door.js */
+  if (sw && sw.controller) window.__ready = window.__ready.then(function () { return sw.getRegistration(); }).then(function (r) {
     var w = r && r.waiting, n = +mem('swap') || 0; if (!w || r.scope !== here) return void mem('swap', null); if (n >= 2) return; mem('swap', n + 1); say(5);
     return new Promise(function (ok) { var late = setTimeout(ok, 9000); sw.addEventListener('controllerchange', function () { clearTimeout(late); location.reload(); }); w.postMessage('go'); });
   }).catch(function () { });

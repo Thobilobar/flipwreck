@@ -2,7 +2,24 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-gNBl4macwUA8rrhckam2Cw2TuqscWMJ+8Pc9SpBarR4=' https://telegram.org; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-FB99sfJZmj3RAgYXmjKhe73NPPNzQ0U7fUXqIN3lFco=' 'sha256-vxRKp8CGTG5CQeSxmuVLAzaRBN+WhDxYb+Tkrsooixk=' https://telegram.org; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://flipwreck.thobilobar.workers.dev/ https://thobilobar.github.io/flipwreck/; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<script>(function () {
+var A = 'https://flipwreck.thobilobar.workers.dev/', B = 'https://thobilobar.github.io/flipwreck/', h = location.href, on = h.indexOf(A) === 0 ? 1 : h.indexOf(B) === 0 ? 2 : 0, WEEK = 6048e5, hash = location.hash;
+function mem(k, v) { try { if (v === undefined) return localStorage.getItem('fw_' + k); if (v === null) localStorage.removeItem('fw_' + k); else localStorage.setItem('fw_' + k, v); } catch (e) { } return null; }
+function fresh(k, ms) { var d = Date.now() - (+mem(k) || 0); return d >= 0 && d < ms; }
+function field(s, f) { try { var o = JSON.parse(s); return f ? +o.at || 0 : +o.stats.races || 0; } catch (e) { return -1; } }
+function own() { try { var d = /[#&]tgWebAppData=([^&]*)/.exec(hash), u = d && /(?:^|&)user=([^&]*)/.exec(decodeURIComponent(d[1])), i = u && /"id":[\s+]*(\d{1,20})/.exec(decodeURIComponent(u[1])); return 'fw1' + (i ? '_' + i[1] : ''); } catch (e) { return 'fw1'; } }
+var q = /[#&]fwsave=([^&]*)/.exec(hash), stay = /[#&]fwstay=1/.test(hash);
+if (on && (q || stay)) {
+try { if (q) { q = JSON.parse(decodeURIComponent(q[1])); if (/^fw1(_\d{1,20})?$/.test(q[0]) && field(q[1]) > field(localStorage.getItem(q[0]) || '{"stats":{"races":0}}')) localStorage.setItem(q[0], q[1]); } } catch (e) { }
+if (stay) mem('stay', Date.now()); hash = ('#' + hash.slice(1).split('&').filter(function (x) { return !/^fw(save|stay)=/.test(x); }).join('&')).replace(/^#$/, ''); history.replaceState(null, '', location.pathname + location.search + hash);
+}
+function go(to, keep) { var k = own(), s = null, p = hash.length > 1 ? [hash.slice(1)] : []; try { s = localStorage.getItem(k); } catch (e) { } if (s && field(s) > 0 && field(s, 1) > (+mem('moved') || 0)) p.push('fwsave=' + encodeURIComponent(JSON.stringify([k, s]))); if (keep) p.push('fwstay=1'); mem('moved', Date.now()); location.replace(to + location.search + (p.length ? '#' + p.join('&') : '')); }
+function whole(u, quiet) { return new Promise(function (ok) { var t, end = function (v) { clearTimeout(t); ok(v); }, tick = function () { clearTimeout(t); t = setTimeout(function () { end(false); }, quiet); }; tick(); fetch(u + 'assets/icon-192.png?p=' + Date.now(), { cache: 'no-store', credentials: 'omit' }).then(function (r) { if (!r.ok) return end(false); var d = r.body.getReader(), n = 0; (function next() { d.read().then(function (x) { if (x.done) return end(n > 4e4); n += x.value.length; tick(); next(); }, function () { end(false); }); })(); }, function () { end(false); }); }); }
+if (!on || !window.Promise || !window.fetch || !window.ReadableStream || navigator.onLine === false) return;
+if (on === 2 && !fresh('stay', WEEK) && !fresh('shut', 864e5)) window.__hop = whole(A, 4000).then(function (y) { if (!y) { mem('shut', Date.now()); return; } var was = mem('moved'); go(A); return new Promise(function (ok) { setTimeout(function () { mem('moved', was); ok(); }, 7000); }); });
+if (on === 1) { if (fresh('out', WEEK)) return go(B, 1); setTimeout(function () { if (window.__js || navigator.onLine === false) return; whole(A, 7000).then(function (y) { if (y || window.__js) return; whole(B, 8000).then(function (z) { if (!z || window.__js) return; mem('out', Date.now()); go(B, 1); }); }); }, 9000); }
+})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#120c20">
 <title>Flipwreck</title>
@@ -10,7 +27,7 @@
 <meta property="og:title" content="Flipwreck"><meta property="og:description" content="Race, flip and wreck."><meta property="og:image" content="assets/icon-512.png">
 <link rel="icon" href="assets/icon-192.png"><link rel="apple-touch-icon" href="assets/icon-192.png"><link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="css/app.css?v=d7fd0b1e94"><link rel="preload" href="fonts/russo.woff2" as="font" type="font/woff2" crossorigin>
-<script type="importmap">{"imports":{"./js/adcheck.js":"./js/adcheck.js?v=7b546deb9d","./js/ads.js":"./js/ads.js?v=162624d9c2","./js/audio.js":"./js/audio.js?v=efd08d06e7","./js/body.js":"./js/body.js?v=58a5315a8d","./js/cam.js":"./js/cam.js?v=d17a9f5b0e","./js/car.js":"./js/car.js?v=f843288b9e","./js/card.js":"./js/card.js?v=fa2a3ae8f5","./js/config.js":"./js/config.js?v=90ec9c1a23","./js/data.js":"./js/data.js?v=76754aee49","./js/endless.js":"./js/endless.js?v=4a48002380","./js/friend.js":"./js/friend.js?v=5e9efcf864","./js/help.js":"./js/help.js?v=6e177f3fbd","./js/i18n.js":"./js/i18n.js?v=02082bb337","./js/ink.js":"./js/ink.js?v=59a3ff95d7","./js/keep.js":"./js/keep.js?v=81a91c1744","./js/lang/en.js":"./js/lang/en.js?v=1cfed99fdd","./js/lang/es.js":"./js/lang/es.js?v=95876dc4ec","./js/lang/hi.js":"./js/lang/hi.js?v=4a21efb74b","./js/lang/id.js":"./js/lang/id.js?v=95e8d85d36","./js/lang/pt.js":"./js/lang/pt.js?v=782628237a","./js/lang/ru.js":"./js/lang/ru.js?v=f9b9d0c1b7","./js/lang/tl.js":"./js/lang/tl.js?v=ba9ad84298","./js/lang/tr.js":"./js/lang/tr.js?v=5f94794d78","./js/lang/uk.js":"./js/lang/uk.js?v=7737bc9876","./js/main.js":"./js/main.js?v=3a8c92e3a1","./js/mediation.js":"./js/mediation.js?v=3edcf5a9c8","./js/networks.js":"./js/networks.js?v=363f42ee04","./js/render.js":"./js/render.js?v=8c88c43b7e","./js/rng.js":"./js/rng.js?v=b7568cba66","./js/share.js":"./js/share.js?v=2193353284","./js/sim.js":"./js/sim.js?v=ed751c85ef","./js/store.js":"./js/store.js?v=105321599f","./js/tg.js":"./js/tg.js?v=78485dbdab","./js/track.js":"./js/track.js?v=50e19eba2d","./js/ui.js":"./js/ui.js?v=b69002ea19"}}</script>
+<script type="importmap">{"imports":{"./js/adcheck.js":"./js/adcheck.js?v=7b546deb9d","./js/ads.js":"./js/ads.js?v=162624d9c2","./js/audio.js":"./js/audio.js?v=efd08d06e7","./js/body.js":"./js/body.js?v=58a5315a8d","./js/cam.js":"./js/cam.js?v=d17a9f5b0e","./js/car.js":"./js/car.js?v=f843288b9e","./js/card.js":"./js/card.js?v=fa2a3ae8f5","./js/config.js":"./js/config.js?v=0d97bb3b90","./js/data.js":"./js/data.js?v=76754aee49","./js/endless.js":"./js/endless.js?v=4a48002380","./js/friend.js":"./js/friend.js?v=5e9efcf864","./js/help.js":"./js/help.js?v=6e177f3fbd","./js/i18n.js":"./js/i18n.js?v=02082bb337","./js/ink.js":"./js/ink.js?v=59a3ff95d7","./js/keep.js":"./js/keep.js?v=81a91c1744","./js/lang/en.js":"./js/lang/en.js?v=1cfed99fdd","./js/lang/es.js":"./js/lang/es.js?v=95876dc4ec","./js/lang/hi.js":"./js/lang/hi.js?v=4a21efb74b","./js/lang/id.js":"./js/lang/id.js?v=95e8d85d36","./js/lang/pt.js":"./js/lang/pt.js?v=782628237a","./js/lang/ru.js":"./js/lang/ru.js?v=f9b9d0c1b7","./js/lang/tl.js":"./js/lang/tl.js?v=ba9ad84298","./js/lang/tr.js":"./js/lang/tr.js?v=5f94794d78","./js/lang/uk.js":"./js/lang/uk.js?v=7737bc9876","./js/main.js":"./js/main.js?v=6df6d2f9d1","./js/mediation.js":"./js/mediation.js?v=3edcf5a9c8","./js/networks.js":"./js/networks.js?v=363f42ee04","./js/render.js":"./js/render.js?v=8c88c43b7e","./js/rng.js":"./js/rng.js?v=b7568cba66","./js/share.js":"./js/share.js?v=2193353284","./js/sim.js":"./js/sim.js?v=ed751c85ef","./js/store.js":"./js/store.js?v=105321599f","./js/tg.js":"./js/tg.js?v=78485dbdab","./js/track.js":"./js/track.js?v=50e19eba2d","./js/ui.js":"./js/ui.js?v=b69002ea19"}}</script>
 <link rel="modulepreload" href="js/adcheck.js?v=7b546deb9d">
 <link rel="modulepreload" href="js/ads.js?v=162624d9c2">
 <link rel="modulepreload" href="js/audio.js?v=efd08d06e7">
@@ -18,7 +35,7 @@
 <link rel="modulepreload" href="js/cam.js?v=d17a9f5b0e">
 <link rel="modulepreload" href="js/car.js?v=f843288b9e">
 <link rel="modulepreload" href="js/card.js?v=fa2a3ae8f5">
-<link rel="modulepreload" href="js/config.js?v=90ec9c1a23">
+<link rel="modulepreload" href="js/config.js?v=0d97bb3b90">
 <link rel="modulepreload" href="js/data.js?v=76754aee49">
 <link rel="modulepreload" href="js/endless.js?v=4a48002380">
 <link rel="modulepreload" href="js/friend.js?v=5e9efcf864">
@@ -26,7 +43,7 @@
 <link rel="modulepreload" href="js/i18n.js?v=02082bb337">
 <link rel="modulepreload" href="js/ink.js?v=59a3ff95d7">
 <link rel="modulepreload" href="js/keep.js?v=81a91c1744">
-<link rel="modulepreload" href="js/main.js?v=3a8c92e3a1">
+<link rel="modulepreload" href="js/main.js?v=6df6d2f9d1">
 <link rel="modulepreload" href="js/mediation.js?v=3edcf5a9c8">
 <link rel="modulepreload" href="js/networks.js?v=363f42ee04">
 <link rel="modulepreload" href="js/render.js?v=8c88c43b7e">
@@ -37,11 +54,11 @@
 <link rel="modulepreload" href="js/tg.js?v=78485dbdab">
 <link rel="modulepreload" href="js/track.js?v=50e19eba2d">
 <link rel="modulepreload" href="js/ui.js?v=b69002ea19">
-<script src="js/boot.js?v=7268685e29"></script>
+<script src="js/boot.js?v=5e4db40fae"></script>
 </head>
 <body>
 <div id="splash"><img src="assets/icon-192.png" alt=""><b>FLIPWRECK</b><p id="msg"></p></div>
 <main id="stage"><canvas id="cv"></canvas><div id="screen"></div><div id="sheets"></div><div id="toasts" aria-live="polite"></div></main>
-<script type="module" src="js/main.js?v=3a8c92e3a1"></script>
+<script type="module" src="js/main.js?v=6df6d2f9d1"></script>
 </body>
 </html>

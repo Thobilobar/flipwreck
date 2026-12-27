@@ -20,6 +20,7 @@ import { remember, report, backup, cloudState } from './help.js';
 import { clamp, wrapPi } from './rng.js';
 
 const scr = () => $('#screen'); let cur = '', leave = null, items = {}, race = null, challenge = null, viewCar = '';
+window.__js = 1; // all program files have arrived (tools/door.js asks)
 const cloud = createCloud(() => tg.storage());
 const buzz = k => S.set.buzz && tg.buzz(k);
 const B = n => `<span class="bolt">${IC.bolt}${num(n)}</span>`, K = n => `<span class="core">${IC.core}${num(n)}</span>`;

@@ -1,0 +1,9 @@
+{
+  // Hosting on Cloudflare: only the finished files in docs, no server code, so nothing here counts against the free plan's daily limit.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "flipwreck",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": { "directory": "./docs", "not_found_handling": "404-page" }
+}

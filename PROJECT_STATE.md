@@ -1,6 +1,6 @@
 # Project state (public-safe)
 
-**Version** 2.1.0, 27 December 2026. Live: https://thobilobar.github.io/flipwreck/ - bot: https://t.me/FlipwreckGameBot
+**Version** 2.1.1, 27 December 2026. Main address: https://flipwreck.thobilobar.workers.dev/ (Cloudflare) - spare: https://thobilobar.github.io/flipwreck/ - bot: https://t.me/FlipwreckGameBot
 
 ## Decisions
 - Name Flipwreck: quick web search found no racing game with it. No trademark search was done.
@@ -11,6 +11,13 @@
 - Saves are plain JSON, validated field by field, with a backup copy and a Telegram cloud copy. Not encrypted: there is nothing of value to protect.
 - Languages: en, ru, pt, es, id, hi, tr, uk, tl (Filipino). Machine-written; need a native speaker's look. Car, track, driver and boss names stay in English.
 - Results show the 8 racers of that race, not a world ranking.
+
+## 2.1.1: hosting on Cloudflare, GitHub Pages as the spare
+- Why: on Cloudflare requests for plain files are free and unlimited. GitHub Pages has a soft limit of 100 GB a month and its terms do not allow running an online business on it, which matters once ads are on.
+- How: `wrangler.jsonc` serves `docs` as static assets of the Worker project `flipwreck`. No server code, so the free plan's 100,000 requests a day (shared with the owner's other Workers) are not touched. Cloudflare takes every push to `main` from the GitHub repo by itself; `PUBLISH.cmd` is unchanged.
+- `tools/door.js` (inline, first in the page): a player on the spare address moves to the main one with the saved game, if the main one really delivers a 50 KB file. Russian providers cut Cloudflare off after about 16 KB since June 2025: a player whose files do not arrive moves to the spare, and goes there at once for a week. Saves only ever replace older ones, and an erased save does not come back.
+- `sw.tpl.js` rebuilds every answer before keeping it: Cloudflare redirects `index.html` to `./`, and a browser refuses a redirected answer for a page.
+- `docs/_headers` is for Cloudflare only.
 
 ## 2.1.0: what the owner's chess app does well, rewritten for this game
 Source: the owner's own code only. Nothing of its third-party engines, no IDs, no server, no artwork, no text. Its Worker and database are not used.

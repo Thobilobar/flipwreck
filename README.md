@@ -11,7 +11,7 @@ Open `http://localhost:8080`. Keys: left/right = turn, up or space = shoot, down
 Add `?fakeads=1` to test the ad flow with pretend ads (localhost only), `&fail=adsgram` to watch the next network take over.
 
 ## Publish
-`.\publish.ps1 "what changed"` builds, runs the tests, commits and pushes. GitHub Pages serves the `docs` folder.
+`.\publish.ps1 "what changed"` builds, runs the tests, commits and pushes. Cloudflare (main address) and GitHub Pages (spare) both take the `docs` folder from there by themselves; see `wrangler.jsonc` and `tools/door.js`.
 Any edit inside `docs` needs a build, or phones with a saved copy will ignore it. Raise `version` in `docs/js/config.js` for each release.
 
 ## Where things are

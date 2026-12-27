@@ -1,5 +1,5 @@
 {
- "version": "2.1.0",
+ "version": "2.1.1",
  "files": {
   "adframe.html": "5bdd5eeb0ab5b4ea9118",
   "assets/barrel.webp": "6a090d9f5ca46d7b6d4d",
@@ -148,16 +148,16 @@
   "fonts/russo-c.woff2": "ae0eadf1b084ac50848e",
   "fonts/russo-e.woff2": "de16bb1d4eded3c541fd",
   "fonts/russo.woff2": "8a6b754cd3bc5ad2bf0d",
-  "index.html": "15974a6ca4e6338016d2",
+  "index.html": "4253cce56592c4cbc37a",
   "js/adcheck.js": "7b546deb9d9f09f1d267",
   "js/ads.js": "162624d9c2c4fa26031a",
   "js/audio.js": "efd08d06e7e10da17c5d",
   "js/body.js": "58a5315a8d59f77fbe13",
-  "js/boot.js": "7268685e290e3dcba5ad",
+  "js/boot.js": "5e4db40fae1701a882d9",
   "js/cam.js": "d17a9f5b0e82be2896ac",
   "js/car.js": "f843288b9ef11cafe12c",
   "js/card.js": "fa2a3ae8f567e527da82",
-  "js/config.js": "90ec9c1a2383b698b2fa",
+  "js/config.js": "0d97bb3b9019dcf71081",
   "js/data.js": "76754aee49e1247804aa",
   "js/endless.js": "4a48002380fa6bb88b10",
   "js/friend.js": "5e9efcf864e62c5f5060",
@@ -174,7 +174,7 @@
   "js/lang/tl.js": "ba9ad84298290e1e55c9",
   "js/lang/tr.js": "5f94794d78665b30f597",
   "js/lang/uk.js": "7737bc9876c1e004a651",
-  "js/main.js": "3a8c92e3a1d5ff502eda",
+  "js/main.js": "6df6d2f9d1b0496b5db9",
   "js/mediation.js": "3edcf5a9c8372af22037",
   "js/networks.js": "363f42ee048ea95c5147",
   "js/render.js": "8c88c43b7e78cba9962e",
@@ -186,6 +186,6 @@
   "js/track.js": "50e19eba2d30ab67458a",
   "js/ui.js": "b69002ea19ad1fe4bcd8",
   "manifest.webmanifest": "11b583610ad113ff1b52",
-  "privacy.html": "576ec57491e20b30a919"
+  "privacy.html": "bfd6dff1d688a74cdefe"
  }
 }
