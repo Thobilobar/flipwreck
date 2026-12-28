@@ -1,6 +1,7 @@
 // node tools/build.mjs  -> writes docs/index.html, docs/sw.js, docs/offline.json from the version in docs/js/config.js
 import { readFileSync, writeFileSync, readdirSync, statSync, rmSync } from 'node:fs'; import { createHash } from 'node:crypto'; import { join, relative, sep } from 'node:path'; import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('..', import.meta.url)), docs = join(root, 'docs'); const { CONFIG } = await import('../docs/js/config.js');
+for (const f of ['js/music.js']) rmSync(join(docs, f), { force: true }); // parts of older versions that nothing uses any more
 const walk = d => readdirSync(d).flatMap(f => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : [relative(docs, p).split(sep).join('/')]; });
 const ad = CONFIG.ads.enabled; // ad networks load code from many addresses, so the policy is only widened while ads are on
 const csp = ad ? "default-src 'none'; script-src 'self' 'wasm-unsafe-eval' https:; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https:; font-src 'self' data: https:; img-src 'self' data: blob: https:; connect-src 'self' https: wss:; media-src 'self' blob: data: https:; frame-src 'self' https:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" : `default-src 'none'; script-src 'self' https://telegram.org; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' ${CONFIG.home} ${CONFIG.spare}; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'`;

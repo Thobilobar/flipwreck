@@ -1,6 +1,6 @@
 # Project state (public-safe)
 
-**Version** 2.3.3, 28 December 2026. Main address: https://flipwreck.thobilobar.workers.dev/ (Cloudflare) - spare: https://thobilobar.github.io/flipwreck/ - bot: https://t.me/FlipwreckGameBot
+**Version** 2.4.0, 28 December 2026. Main address: https://flipwreck.thobilobar.workers.dev/ (Cloudflare) - spare: https://thobilobar.github.io/flipwreck/ - bot: https://t.me/FlipwreckGameBot
 
 ## Decisions
 - Name Flipwreck: quick web search found no racing game with it. No trademark search was done.
@@ -11,6 +11,15 @@
 - Saves are plain JSON, validated field by field, with a backup copy and a Telegram cloud copy. Not encrypted: there is nothing of value to protect.
 - Languages: en, ru, pt, es, id, hi, tr, uk, tl (Filipino). Machine-written; need a native speaker's look. Car, track, driver and boss names stay in English.
 - Results show the 8 racers of that race, not a world ranking.
+
+## 2.4.0: race music that pumps, and follows the race
+The owner found the songs of 2.3.1 slow and sleepy: he wants a tune to hum, drive, and music that tells what is going on. Why they were sleepy: tunes that stopped and started, long soft strings, nothing between the beats, no short phrase that comes back.
+- **Songs are recordings now** (`docs/music`, 112 kbit/s, with a second file `-hot`, the fight). Written as notes in `tools/music/songs.py`, played by real instrument samples (FluidR3, MIT) and synthesised drums, bass and leads, mixed by `rig.py`. `python3 make.py && python3 export.py <docs>` makes them again (needs fluidsynth, fluid-soundfont-gm, ffmpeg, numpy, scipy, mido).
+- Form: 4 bars that build while the grid waits, 8 hook, 8 riff and answer, 8 hook in two voices, 8 lift, 4 break; the last 36 loop. Canyon E minor 125, ice B minor 126, city D minor 112.5 with swing, dunes D Hijaz 123, boss D minor 141 beats a minute. Tempos are 13500/j, so that a loop is a whole number of milliseconds and samples and closes exactly. `check.py` tests the notes against the chords, `hear.py` measures how far the tune stands out (also through a phone speaker), `ana.py` loudness and spectrum.
+- **In the race** (`audio.js` `raceMusic drop mood lastStretch dip`, called from `runRace`): the hook lands on GO; fights, low life, a boss beside you and the last stretch turn the fight up; wrecked sounds as if under water; close to the end a heart beats in time; from 86% of the road the song steps up a half tone and runs 6% faster; explosions and the finish make it duck.
+- **Sounds play along**: flips, spins, kills, overtaking, crates, countdown, GO, win and lose take their notes from the chord of the moment (`key`, `songs.js`) and wait a blink for the beat (`beat`).
+- Songs are not part of the first download. They come with the loading screen, and are fetched ahead when a race is chosen or comes next (`warm`), then stay on the phone. Late: the menu song goes on and the race song joins at the right place.
+- `music.js` (the songs of 2.3.1) is gone; it is in the history.
 
 ## 2.3.3: sound from the first moment
 Reported by the owner: no sound after opening until the switches in the settings were used. Cause: the sound was only made by a tap on a button, and never woken when the phone handed it out asleep (iPhone rules); taps inside a race do not count for waking. The test browser allowed sound without a tap, which hid it.

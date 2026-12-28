@@ -1,6 +1,6 @@
 // Public settings only. Everything here can be read by anyone. NEVER put a bot token or a secret here.
 export const CONFIG = {
-  version: '2.3.3',
+  version: '2.4.0',
   bot: 'FlipwreckGameBot', // bot username without @, used in share links
   home: 'https://flipwreck.thobilobar.workers.dev/', // the main address (Cloudflare)
   spare: 'https://thobilobar.github.io/flipwreck/', // the spare one (GitHub Pages), see tools/door.js
