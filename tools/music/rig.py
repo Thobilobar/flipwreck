@@ -35,7 +35,7 @@ class Song:
         s.hum=s.rng.random((400,16)) # the same "human" shifts on every pass, so the loop closes
     def abs(s,bar): # a bar of the piece -> every place in the file where it sounds
         return [bar] if bar<s.intro else [b for b in (bar,bar+s.loop) if b<s.bars]
-    def t(s,bar,st): return (bar*16+st+(s.sw if int(st)%2 and st==int(st) else 0))*s.d
+    def t(s,bar,st): return (bar*16+st+(s.sw*(1-st%1) if int(st)%2 else 0))*s.d
     def add(s,part,bar,st,ln,note,vel=100,early=0):
         if isinstance(note,str): note=midi(note)
         bar+=int(st//16); st=st%16; v=max(1,min(127,vel+(s.hum[(bar*7+note)%400][int(st)]-.5)*10)); j=(s.hum[(bar*3+note)%400][int(st)]-.5)*.006
@@ -144,7 +144,6 @@ def mkdarb(k):
 def riser(sec,seed=20):
     t=T(sec); u=t/sec; n=nz(len(t),seed); F=np.geomspace(500,9000,7); L=np.array([flt(n,q,'low')-flt(n,q*.35,'low') for q in F]); pos=u*5.99; i=pos.astype(int); w=pos-i; r=np.arange(len(t)); x=(L[i,r]*(1-w)+L[i+1,r]*w)*u**2; return x+np.sin(2*np.pi*(220*t+330*t*t/sec))*.12*u**2
 def boomfx(): t=T(1.8); return fo(np.tanh(np.sin(2*np.pi*(38*t+4*(1-np.exp(-t*9))))*np.exp(-t/.5)*2)+flt(nz(len(t),21),900,'low')*np.exp(-t/.25)*.5,8000)
-KIT=lambda **k:{**dict(kick=(mkkick(),1.,0),snare=(mksnare(),.62,.03),clap=(mkclap(),.5,-.05),hat=(mkhat(.022),.34,.22),open=(mkhat(.11,7,6500),.3,.2),crash=(mkcrash(),.4,-.2),ride=(mkhat(.2,12,5200),.16,.35),tomh=(mktom(168),.6,.35),tomm=(mktom(122),.65,0),toml=(mktom(84,.24),.75,-.35),shake=(mkshake(),.35,-.4),tamb=(mktamb(),.3,.4),D=(mkdarb('D'),.8,-.1),T=(mkdarb('T'),.5,.25),k=(mkdarb('k'),.34,-.3),boom=(boomfx(),.9,0)),**k}
 # ---- space ----
 def room(x,dec=1.1,pre=.012,hp=350,lp=6500,seed=30):
     n=int(dec*1.4*SR); t=np.arange(n)/SR; o=[]
@@ -170,3 +169,37 @@ def limit(x,c=.93):
     x=np.tanh(x*1.05)*.98; m=np.abs(x).max(1); k=int(.003*SR); from_=np.maximum.reduce([np.roll(m,-j*22) for j in range(7)]); g=np.minimum(1,c/np.maximum(from_,1e-6)); a=np.exp(-1/SR/.05); y=np.minimum(g,lfilter([1-a],[1,-a],g,zi=[g[0]*a])[0]); y=lfilter(np.ones(60)/60,1,y); return np.clip(x*y[:,None],-.97,.97)
 def save(s,x,path):
     n=int((s.intro+s.loop+s.over)*16*s.d*SR+.3*SR); y=(np.clip(x[:n],-1,1)*32767).astype(np.int16); w=wave.open(path,'wb'); w.setparams((2,2,SR,0,'NONE','')); w.writeframes(y.tobytes()); w.close()
+# ---- the sound of a games console, built cleanly: pulse waves, fast ripples, bells and basses of two sines ----
+def pulse_(f,n,w=.25,ph=0,vib=None):
+    a=osc(f,n,'saw',ph,vib); return a-osc(f,n,'saw',ph+w,vib)
+def chip(w=.25,cut=9000,vib=.012,slide=.035,det=.004,oct_=.0,sub=.18,d=.22,su=.72,r=.05,saw=.0):
+    """the hero: slides into its note, stands still, then wobbles when it is held"""
+    def f(fr,l):
+        n=int((l+r+.02)*SR); t=np.arange(n)/SR; v=vib*np.sin(2*np.pi*6.1*np.maximum(0,t-.16))*np.clip((t-.16)*7,0,1)-slide*np.exp(-t/.014); e=env(n,l,.002,d,su,r)
+        W=w+.05*np.sin(2*np.pi*.9*t[0]); o=[]
+        for s_ in (1,-1):
+            x=pulse_(fr*(1+s_*det/2),n,W,.13*(s_+1),v)*(1-saw)+osc(fr*(1+s_*det),n,'saw',.3,v)*saw*1.4+pulse_(fr/2,n,.5,.2,v)*sub
+            if oct_: x+=pulse_(fr*2,n,.125,.4,v)*oct_*np.exp(-t/.09)
+            o.append(flt(x,cut,'low',1)*e)
+        return st(*o)
+    return f
+def ripple(w=.125,cut=8000,dec=.05):
+    def f(fr,l):
+        n=int((l+.05)*SR); t=np.arange(n)/SR; e=np.minimum(1,t/.0015)*np.exp(-t/dec); e[-120:]*=np.linspace(1,0,120); a=flt(pulse_(fr*1.002,n,w),cut,'low',1)*e; b=flt(pulse_(fr*.998,n,w,.3),cut,'low',1)*e; return st(a,b)
+    return f
+def fmbell(ratio=3.01,idx=3.2,dec=.45,tau=.09):
+    def f(fr,l):
+        n=int((max(l,.2)+dec*1.6)*SR); t=np.arange(n)/SR; m=np.sin(2*np.pi*fr*ratio*t)*idx*np.exp(-t/tau); e=np.minimum(1,t/.0015)*np.exp(-t/dec); e[-400:]*=np.linspace(1,0,400); x=np.sin(2*np.pi*fr*t+m)*e; y=np.sin(2*np.pi*fr*1.003*t+m*.96)*e; return st(x,y)
+    return f
+def fmbass(idx=4.2,tau=.055,ratio=1.,grit=1.7,r=.025):
+    """the popping bass of the sixteen-bit days"""
+    def f(fr,l):
+        n=int((l+r+.01)*SR); t=np.arange(n)/SR; m=np.sin(2*np.pi*fr*ratio*t)*(idx*np.exp(-t/tau)+.9)+np.sin(2*np.pi*fr*3*t)*1.6*np.exp(-t/.02); x=np.tanh(np.sin(2*np.pi*fr*t+m)*grit)+.55*np.sin(2*np.pi*fr*t); x*=env(n,l,.002,.16,.68,r); return st(x,x)
+    return f
+def ztom(f0,f1,dec=.12):
+    """an electronic tom that falls: pew"""
+    t=T(.36); p=2*np.pi*(f1*t+(f0-f1)*.05*(1-np.exp(-t/.05))); return fo(np.tanh((np.sin(p)+.35*np.sign(np.sin(p))*np.exp(-t/.04))*np.exp(-t/dec)*1.6),1500)
+def crisp(a,every=4,mix=.35):
+    """a layer of held noise over a drum, as the old sound chips made it"""
+    b=np.repeat(a[::every],every)[:len(a)]; return a*(1-mix)+np.pad(b,(0,len(a)-len(b)))*mix
+KIT=lambda **k:{**dict(kick=(mkkick(),1.,0),snare=(crisp(mksnare()),.62,.03),clap=(mkclap(),.5,-.05),hat=(mkhat(.022),.34,.22),open=(mkhat(.11,7,6500),.3,.2),crash=(mkcrash(),.4,-.2),ride=(mkhat(.2,12,5200),.16,.35),tomh=(ztom(620,175),.6,.35),tomm=(ztom(460,128),.62,0),toml=(ztom(330,88,.17),.72,-.35),shake=(mkshake(),.35,-.4),tamb=(mktamb(),.3,.4),D=(mkdarb('D'),.8,-.1),T=(mkdarb('T'),.5,.25),k=(mkdarb('k'),.34,-.3),boom=(boomfx(),.9,0)),**k}

@@ -1,6 +1,6 @@
 # Project state (public-safe)
 
-**Version** 2.4.0, 28 December 2026. Main address: https://flipwreck.thobilobar.workers.dev/ (Cloudflare) - spare: https://thobilobar.github.io/flipwreck/ - bot: https://t.me/FlipwreckGameBot
+**Version** 2.4.1, 28 December 2026. Main address: https://flipwreck.thobilobar.workers.dev/ (Cloudflare) - spare: https://thobilobar.github.io/flipwreck/ - bot: https://t.me/FlipwreckGameBot
 
 ## Decisions
 - Name Flipwreck: quick web search found no racing game with it. No trademark search was done.
@@ -11,6 +11,9 @@
 - Saves are plain JSON, validated field by field, with a backup copy and a Telegram cloud copy. Not encrypted: there is nothing of value to protect.
 - Languages: en, ru, pt, es, id, hi, tr, uk, tl (Filipino). Machine-written; need a native speaker's look. Car, track, driver and boss names stay in English.
 - Results show the 8 racers of that race, not a world ranking.
+
+## 2.4.1: the same tunes, dressed as game music
+The owner likes the tunes of 2.4.0 and wants them to sound made for a video game. The notes are unchanged; `rig.py` got the sound of a games console, built without harshness: `chip` (pulse lead that slides in, stands still, then wobbles), `ripple` (chords played one note at a time, 25 a second), `fmbass` and `fmbell` (two sines), `ztom` (falling electronic toms), `crisp` (held noise on snares). `songs.py`: ripples over the chords, `runs` that shoot up into every new part, sparks that answer the tune, less hall, chords louder. The real instruments stay as colour. Crates, overtaking and flips got a square wave too.
 
 ## 2.4.0: race music that pumps, and follows the race
 The owner found the songs of 2.3.1 slow and sleepy: he wants a tune to hum, drive, and music that tells what is going on. Why they were sleepy: tunes that stopped and started, long soft strings, nothing between the beats, no short phrase that comes back.
