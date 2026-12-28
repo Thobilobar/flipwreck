@@ -1,6 +1,12 @@
 # Project state (public-safe)
 
-**Version** 2.5.0, 28 December 2026. Main address: https://flipwreck.thobilobar.workers.dev/ (Cloudflare) - spare: https://thobilobar.github.io/flipwreck/ - bot: https://t.me/FlipwreckGameBot
+**Version** 2.5.1, 28 December 2026. Main address: https://flipwreck.thobilobar.workers.dev/ (Cloudflare) - spare: https://thobilobar.github.io/flipwreck/ - bot: https://t.me/FlipwreckGameBot
+
+## 2.5.1: serious race music
+The owner found the songs of 2.4.x too happy, like a celebration; he wants serious, fast, strong. Measured reasons: about half of the chords were major (ice and dunes read as major keys), tunes jumped about in the fifth and sixth octave, and tambourine, trumpets, sparks and upward runs lay on top.
+- **Five new songs** (`tools/music/songs.py`), same form and same technique: minor keys and bare fifths, the half step above the home note, tunes in short bursts one octave lower with a shadow below, two distorted guitars, low strings in eighths, big snares, war drums in the intro. Canyon E 142, ice B 150, city D 147, dunes D with the wide step 144, boss D 159 beats a minute. No brass, sparks, ripples, runs, tambourine. Helpers: `power`, `drums`, `voices`, `cab` (guitar speaker), `growl` (lead), `heatx` (fight layer).
+- **Game sounds** that played little tunes are hits now (`audio.js`): a flip is one bare fifth that climbs with the number of flips, a kill a low power chord, crates and overtaking two low notes. All chords told to the game are minor except the dominant.
+- The intro must last at least 6 seconds (the grid), which is why the boss is not faster. The old songs are in git (2.4.1).
 
 ## 2.5.0: when offers come, a day's number per place, networks in rounds
 The owner asked: not an offer after every race; everything in the shop by watching only; a limit per place; networks switching by count wherever the tap was.
