@@ -11,7 +11,7 @@ Open `http://localhost:8080`. Keys: left/right = turn, up or space = shoot, down
 Add `?fakeads=1` to test the ad flow with pretend ads (localhost only), `&fail=adsgram` to watch the next network take over.
 
 ## Publish
-`.\publish.ps1 "what changed"` builds, runs the tests, commits and pushes. Cloudflare (main address) and GitHub Pages (spare) both take the `docs` folder from there by themselves; see `wrangler.jsonc` and `tools/door.js`.
+`.\publish.ps1 "what changed"` builds, runs the tests, commits and pushes. GitHub Pages (spare address) takes the `docs` folder from there by itself. Cloudflare (main address) is updated as a second step, see PROJECT_STATE.md, 2.1.1. How players get from one to the other: `tools/door.js`.
 Any edit inside `docs` needs a build, or phones with a saved copy will ignore it. Raise `version` in `docs/js/config.js` for each release.
 
 ## Where things are
@@ -31,7 +31,7 @@ Any edit inside `docs` needs a build, or phones with a saved copy will ignore it
 | `docs/js/endless.js` | the Endless Road: roads, strength, crates |
 | `docs/js/store.js`, `keep.js` | saving and validation; Telegram copy, backup code, one window at a time |
 | `docs/js/share.js`, `card.js`, `help.js`, `boot.js` | share sheet and picture, problem report and backup sheet, start and self-repair |
-| `tools/art/` | all artwork is drawn by code: `python tools/art/bake.py` (needs Playwright) |
+| `tools/art/` | `intake.py` turns the painted pictures (kept by the owner) into game files, `bake.py` draws roads, cars, guns and small things by code |
 | `tools/lang/` | translations. Edit the text files, then `node tools/lang.mjs` |
 
 ## Switch on ads

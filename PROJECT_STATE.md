@@ -1,6 +1,6 @@
 # Project state (public-safe)
 
-**Version** 2.1.1, 27 December 2026. Main address: https://flipwreck.thobilobar.workers.dev/ (Cloudflare) - spare: https://thobilobar.github.io/flipwreck/ - bot: https://t.me/FlipwreckGameBot
+**Version** 2.2.0, 28 December 2026. Main address: https://flipwreck.thobilobar.workers.dev/ (Cloudflare) - spare: https://thobilobar.github.io/flipwreck/ - bot: https://t.me/FlipwreckGameBot
 
 ## Decisions
 - Name Flipwreck: quick web search found no racing game with it. No trademark search was done.
@@ -12,9 +12,17 @@
 - Languages: en, ru, pt, es, id, hi, tr, uk, tl (Filipino). Machine-written; need a native speaker's look. Car, track, driver and boss names stay in English.
 - Results show the 8 racers of that race, not a world ranking.
 
+## 2.2.0: painted art and real songs
+- The owner had 82 pictures made with ChatGPT from the order "Flipwreck: art order for ChatGPT" (original designs, no brands, no text in them). The full-size PNG files (`flipwreck_art.zip`, 115 MB, and `flipwreck_art_native_sources.zip`, 147 MB) are kept by the owner, not in this repository.
+- `tools/art/intake.py <unpacked folder>` makes the game's files from them: crew background behind the faces, a square head for small places (`face-*`), hills joined to their mirror image with haze, ground fading out below them, rock pictures made seamless and calmer (768 px, so the race view counts in steps of 1536), landmarks slightly hazed so the cars stay the brightest thing, icon, bot pictures, link picture (`cover.jpg`), story. Lettering on the billboard and the sign is added there.
+- Still drawn by code (`bake.py`, `body.js`): cars, guns, wheels, parts, roads, small race objects. They must stay recolourable.
+- New: a crate is really opened (`unbox` in `main.js`; the reward is saved before the lid moves), loading picture, Endless Road at night, trophy after a boss, inked clouds.
+- `audio.js`: six songs (menu, four worlds, boss), written as letters in `SONG`, rendered once into 2-4 MB of memory with OfflineAudioContext while the race loads (about half a second), so music costs nothing while driving. Engine with growl, revs by car weight and a nitro roar; fuller explosions and landings.
+- Download grew from 2.9 to 5.6 MB; one race still loads only its own world.
+
 ## 2.1.1: hosting on Cloudflare, GitHub Pages as the spare
 - Why: on Cloudflare requests for plain files are free and unlimited. GitHub Pages has a soft limit of 100 GB a month and its terms do not allow running an online business on it, which matters once ads are on.
-- How: `wrangler.jsonc` serves `docs` as static assets of the Worker project `flipwreck`. No server code, so the free plan's 100,000 requests a day (shared with the owner's other Workers) are not touched. Cloudflare takes every push to `main` from the GitHub repo by itself; `PUBLISH.cmd` is unchanged.
+- How: `wrangler.jsonc` serves `docs` as static assets of the Worker project `flipwreck`. No server code, so the free plan's 100,000 requests a day (shared with the owner's other Workers) are not touched. `PUBLISH.cmd` updates GitHub only. Cloudflare is updated after that, through the Cloudflare connection in the Claude chat: the helper Worker `flipwreck-publish` (code in `tools/cloudflare-publish.js`, no public address, no keys, timer off when idle, KV namespace `flipwreck-publish`) fetches `docs` from the public repo and uploads it with a short-lived pass; then the project `flipwreck` is deployed with that. Can be made automatic once in the Cloudflare dashboard: Workers & Pages, flipwreck, Settings, Builds, Connect (needs a GitHub sign-in there; `wrangler.jsonc` is ready for it).
 - `tools/door.js` (inline, first in the page): a player on the spare address moves to the main one with the saved game, if the main one really delivers a 50 KB file. Russian providers cut Cloudflare off after about 16 KB since June 2025: a player whose files do not arrive moves to the spare, and goes there at once for a week. Saves only ever replace older ones, and an erased save does not come back.
 - `sw.tpl.js` rebuilds every answer before keeping it: Cloudflare redirects `index.html` to `./`, and a browser refuses a redirected answer for a page.
 - `docs/_headers` is for Cloudflare only.
