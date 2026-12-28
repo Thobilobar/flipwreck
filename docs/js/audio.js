@@ -1,11 +1,24 @@
 // All sound is synthesised here. No audio files. The songs are made once and kept in memory, so music costs nothing while a race runs.
 import { render, RACE_SONGS, here } from './music.js';
 let C = null, out, mus, sfxOn = true, musOn = true, noise, eng = null, wnd = null, vol = 1, pit = 1, mode = 'menu', deck = null; const LOUD = .42;
-export function unlock() { if (C) { if (C.state !== 'running') C.resume().catch(() => { }); return; } const A = window.AudioContext || window.webkitAudioContext; if (!A) return; try { C = new A(); out = C.createDynamicsCompressor(); out.connect(C.destination); mus = C.createGain(); mus.gain.value = musOn ? LOUD : 0; mus.connect(out); noise = C.createBuffer(1, C.sampleRate, C.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; play(); } catch { C = null; } }
-export function setAudio(s, m) { sfxOn = s; musOn = m; if (C) { mus.gain.setTargetAtTime(m ? LOUD : 0, C.currentTime, .1); if (m) play(); } if (!s) { engine(false); if (wnd) wnd.g.gain.setTargetAtTime(0, C.currentTime, .05); } }
+// Phones keep sound asleep until a finger has touched the screen, each in its own way: some let it start at once, some (iPhone) hand out a sleeping one that has to be woken, and only by a finished tap.
+// So it is made as soon as the game opens and tries to play; and from then on every tap, wherever it lands, wakes it when it sleeps. `quiet`: an ad is playing or the game is not on the screen, then nothing wakes it.
+let quiet = false, seenT = -1, stuck = 0;
+function make() {
+  const A = window.AudioContext || window.webkitAudioContext; if (!A) return; try { C = new A(); out = C.createDynamicsCompressor(); out.connect(C.destination); mus = C.createGain(); mus.gain.value = musOn ? LOUD : 0; mus.connect(out); noise = C.createBuffer(1, C.sampleRate, C.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } catch { C = null; }
+}
+export function unlock() {
+  if (quiet || !sfxOn && !musOn) return; if (!C) make(); if (!C) return;
+  if (C.state === 'closed') return again(); if (C.state !== 'running') { stuck = 0; C.resume().catch(() => { }); } play();
+}
+// Some phones come back from the background with a sound that says it runs and does not. Then a new one is made; the songs are kept.
+function again() { try { C.onstatechange = null; C.close().catch(() => { }); } catch { } C = deck = eng = wnd = null; seenT = -1; stuck = 0; make(); if (C) { C.resume().catch(() => { }); play(); } }
+function look() { if (quiet || !C || document.hidden) { seenT = -1; stuck = 0; return; } if (C.state !== 'running') { seenT = -1; return; } if (C.currentTime === seenT) { if (++stuck >= 2) again(); } else { stuck = 0; seenT = C.currentTime; } }
+export function listen() { for (const k of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(k, unlock, { capture: true, passive: true }); setInterval(look, 1500); quiet = quiet || document.hidden; unlock(); }
+export function setAudio(s, m) { sfxOn = s; musOn = m; if (C) { mus.gain.setTargetAtTime(m ? LOUD : 0, C.currentTime, .1); if (m) play(); } if (s || m) unlock(); if (!s) { engine(false); if (wnd) wnd.g.gain.setTargetAtTime(0, C.currentTime, .05); } }
 // Air rushing past: louder with speed, brighter when falling, almost gone on the ground.
 export function wind(v, air) { if (!C || !sfxOn) return; if (!wnd) { const s = C.createBufferSource(), l = C.createBiquadFilter(), g = C.createGain(); s.buffer = noise; s.loop = true; l.type = 'bandpass'; l.Q.value = .7; g.gain.value = 0; s.connect(l); l.connect(g); g.connect(out); s.start(); wnd = { s, l, g }; } wnd.v = v; const t = C.currentTime; wnd.g.gain.setTargetAtTime(v <= 0 ? 0 : Math.min(.085, v / 2600 * (air ? .085 : .018)), t, air ? .22 : .07); wnd.l.frequency.setTargetAtTime(340 + Math.min(1400, v * .55), t, .15); }
-export function hush(on) { if (C) on ? C.suspend().catch(() => { }) : C.resume().catch(() => { }); }
+export function hush(on) { quiet = on; seenT = -1; if (C) on ? C.suspend().catch(() => { }) : unlock(); }
 export const sound = () => ({ mode, deck: deck?.name || '', on: !!deck?.s, engine: !!eng, wind: !!wnd && wnd.v > 0, state: C?.state || '' });
 export const setMusic = m => { if (m === mode && deck) return; mode = m; play(); };
 const env = (g, t, a, v, d) => { g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); };

@@ -1,6 +1,6 @@
 # Project state (public-safe)
 
-**Version** 2.3.2, 28 December 2026. Main address: https://flipwreck.thobilobar.workers.dev/ (Cloudflare) - spare: https://thobilobar.github.io/flipwreck/ - bot: https://t.me/FlipwreckGameBot
+**Version** 2.3.3, 28 December 2026. Main address: https://flipwreck.thobilobar.workers.dev/ (Cloudflare) - spare: https://thobilobar.github.io/flipwreck/ - bot: https://t.me/FlipwreckGameBot
 
 ## Decisions
 - Name Flipwreck: quick web search found no racing game with it. No trademark search was done.
@@ -11,6 +11,11 @@
 - Saves are plain JSON, validated field by field, with a backup copy and a Telegram cloud copy. Not encrypted: there is nothing of value to protect.
 - Languages: en, ru, pt, es, id, hi, tr, uk, tl (Filipino). Machine-written; need a native speaker's look. Car, track, driver and boss names stay in English.
 - Results show the 8 racers of that race, not a world ranking.
+
+## 2.3.3: sound from the first moment
+Reported by the owner: no sound after opening until the switches in the settings were used. Cause: the sound was only made by a tap on a button, and never woken when the phone handed it out asleep (iPhone rules); taps inside a race do not count for waking. The test browser allowed sound without a tap, which hid it.
+- `audio.js`: `listen()` makes the sound as soon as the game is open (it plays at once where the phone allows it) and every finished tap anywhere wakes it. `quiet` (ad, background, second window) keeps it asleep. A sound that says it runs but stands still is replaced (`look`, `again`).
+- Browser robots now run with the rules of a phone, with raw touches.
 
 ## 2.3.2: the audit for tricks and leftovers
 The owner found two bugs (a borrowed car opened roads, race music in the menu) and asked for an audit of everything of that kind.
