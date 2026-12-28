@@ -1,6 +1,14 @@
 # Project state (public-safe)
 
-**Version** 2.4.1, 28 December 2026. Main address: https://flipwreck.thobilobar.workers.dev/ (Cloudflare) - spare: https://thobilobar.github.io/flipwreck/ - bot: https://t.me/FlipwreckGameBot
+**Version** 2.5.0, 28 December 2026. Main address: https://flipwreck.thobilobar.workers.dev/ (Cloudflare) - spare: https://thobilobar.github.io/flipwreck/ - bot: https://t.me/FlipwreckGameBot
+
+## 2.5.0: when offers come, a day's number per place, networks in rounds
+The owner asked: not an offer after every race; everything in the shop by watching only; a limit per place; networks switching by count wherever the tap was.
+- **Places** (`config.js` `ads.offers.places`): shop 6 a day, race (the card after a race) 5, home (presents x2, Pip, second crate, streak, job swap) 4, road (test drive, Endless heart) 2. 17 in all. Inside a place each offer has a number of its own and `wait` holds the minutes since the last ad. An empty shop never takes from the races.
+- **Networks** (`mediation.js`, `ads.rounds: [2, 3, 4]`): two views from each, then three from each, then four, then that network is done for the day. One network alone gives nine a day, three give 27, so with two or more the places are the limit.
+- **After a race** (`offers.js` `need`, `due`): need 1 = stuck or happens once, 2 = helps, 3 = nice extra. They may come with the 2nd, 3rd or 5th race after the last offer; the last heart and a beaten boss do not wait. 8 shown a day at most, after 5 only need 1, 5 on the first day and one race later each time, none in the first 3 races. A booster that is in the bag is not offered, a doubled purse only after a podium. Passing on offers makes them rarer; each new day halves that (`S.cold`), before it never came back. Measured: one in 3 to 8 races.
+- **Shop**: boosters and the bolt swap no longer cost cores. Cores buy cars, flames and Endless hearts. Boosters also come from the weekly crate, ranks and welcome back. While ads are off the same buttons are gifts (`gift`), 6 a day.
+- Economy model, last boss of the first lap: no ads 72 days (65 before), 3 a day 63 (59), 8 a day 57 (54), 17 a day 56.
 
 ## Decisions
 - Name Flipwreck: quick web search found no racing game with it. No trademark search was done.

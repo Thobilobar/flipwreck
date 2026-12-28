@@ -230,3 +230,8 @@ button:active:not(:disabled){filter:brightness(1.22);transform:translateY(.08em)
 .drv small{font-size:.68em}.shelf .offer.bst p{line-height:1.12}
 .k-drive .oi .pc,.k-gap .oi .pc{transform:scale(1.3)}
 .ld{gap:.4em}.ld p{font-size:1.3em;line-height:1.3;max-width:30em;padding:.5em 1.1em;margin-top:.15em;border-radius:.7em;background:#120b22d9;border:.1em solid var(--ln);text-wrap:balance}.ld .tapgo{font:.95em Russo,Mukta,sans-serif;color:var(--gold);visibility:hidden;margin-top:.1em}.ld.ready .tapgo{visibility:visible;animation:tgo 1.1s infinite alternate}@keyframes tgo{from{opacity:.55}to{opacity:1}}
+/* 2.5: the shop's day, how many are left */
+.dayb{display:inline-flex;align-items:center;gap:.5em;background:#120b22;border:.12em solid var(--ln);border-radius:2em;padding:.25em .8em;margin-left:.6em;min-width:0}.dayb b{font:.82em/1.1 Russo,Mukta,sans-serif;font-weight:400;white-space:nowrap}.dayb i{display:flex;gap:.2em}.dayb u{width:.55em;height:.55em;border-radius:50%;background:#3b3057}.dayb u.on{background:var(--gold)}
+.fre.calm{background:none;color:var(--gold);padding-left:0;padding-right:0;animation:none;box-shadow:none}.it b small{font-size:.8em;color:var(--dim);font-weight:400}
+.shelf .offer{display:flex;flex-direction:column;align-items:center;gap:.25em;min-height:0}.shelf .offer>.btn{margin-top:auto;flex:none}.shelf .offer>h3,.shelf .offer>p,.shelf .offer>.hv{flex:none;margin-top:0;margin-bottom:0}.shelf .offer>.pc,.shelf .offer.bst>.pc,.shelf:not(.wd) .offer>.pc{flex:1 1 4em;width:100%;height:auto;min-height:1.7em;max-height:7.6em;margin:0;object-fit:contain}
+.trb .btn{min-height:3.3em}.job.gift .btn{min-height:3.1em}
