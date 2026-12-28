@@ -63,9 +63,9 @@ export const WHEELS = [ // grip = tyre friction, roll = bigger rolling size (tal
 ];
 export const wheelById = id => WHEELS.find(w => w.id === id) || WHEELS[0];
 // Nitro flames: only looks. [three colours from hot to cool, price in cores]
-export const FLAMES = [['blaze', 0], ['toxic', 25], ['ice', 25], ['rose', 40], ['violet', 40], ['gold', 60], ['ghost', 80]].map(([id, price]) => ({ id, price }));
+export const FLAMES = [['blaze', 0], ['toxic', 25], ['ice', 25], ['rose', 40], ['violet', 40], ['gold', 60], ['ghost', 80], ['neon', 0, 10], ['midnight', 0, 25], ['aurora', 0, 45]].map(([id, price, rank]) => ({ id, price, rank })); // rank: not for sale, it comes with that driver rank
 // [hottest, warm, body, cooling, the glow around it]
-export const FLAME = { blaze: ['#fff7dc', '#ffd873', '#ff9a3c', '#c8553a', '#ff6a1f'], toxic: ['#f6ffdc', '#d4ff6a', '#5fdc36', '#2f7d3c', '#3fae2a'], ice: ['#f4fdff', '#b8f0ff', '#4fc3ff', '#35609c', '#2f8fe0'], rose: ['#fff0f6', '#ffb8d8', '#ff5fa8', '#a8386f', '#ff3f92'], violet: ['#f8f0ff', '#d9b8ff', '#9a5cff', '#5a3a9c', '#7a3cff'], gold: ['#fffbe0', '#ffe98a', '#ffc21f', '#a8761f', '#ffae00'], ghost: ['#ffffff', '#d8fff4', '#7fe8d0', '#4a7a78', '#a8fff0'] };
+export const FLAME = { blaze: ['#fff7dc', '#ffd873', '#ff9a3c', '#c8553a', '#ff6a1f'], toxic: ['#f6ffdc', '#d4ff6a', '#5fdc36', '#2f7d3c', '#3fae2a'], ice: ['#f4fdff', '#b8f0ff', '#4fc3ff', '#35609c', '#2f8fe0'], rose: ['#fff0f6', '#ffb8d8', '#ff5fa8', '#a8386f', '#ff3f92'], violet: ['#f8f0ff', '#d9b8ff', '#9a5cff', '#5a3a9c', '#7a3cff'], gold: ['#fffbe0', '#ffe98a', '#ffc21f', '#a8761f', '#ffae00'], ghost: ['#ffffff', '#d8fff4', '#7fe8d0', '#4a7a78', '#a8fff0'], neon: ['#ffffff', '#8dfff2', '#ff4fd8', '#5a2aff', '#ff4fd8'], midnight: ['#ffe9a8', '#ff8a5c', '#5a3cff', '#1b1a5c', '#3f2fd8'], aurora: ['#ffffff', '#b8ffcf', '#2fe0a8', '#7a4fff', '#49ffc0'] };
 export const ITEMS = { shield: { price: 12, power: 25 }, missiles: { price: 12, power: 50 }, n2o: { price: 12, power: 50 } };
 
 // Tracks: seed + recipe. env decides the look.

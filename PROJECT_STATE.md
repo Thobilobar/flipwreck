@@ -1,6 +1,6 @@
 # Project state (public-safe)
 
-**Version** 2.2.0, 28 December 2026. Main address: https://flipwreck.thobilobar.workers.dev/ (Cloudflare) - spare: https://thobilobar.github.io/flipwreck/ - bot: https://t.me/FlipwreckGameBot
+**Version** 2.3.0, 28 December 2026. Main address: https://flipwreck.thobilobar.workers.dev/ (Cloudflare) - spare: https://thobilobar.github.io/flipwreck/ - bot: https://t.me/FlipwreckGameBot
 
 ## Decisions
 - Name Flipwreck: quick web search found no racing game with it. No trademark search was done.
@@ -11,6 +11,14 @@
 - Saves are plain JSON, validated field by field, with a backup copy and a Telegram cloud copy. Not encrypted: there is nothing of value to protect.
 - Languages: en, ru, pt, es, id, hi, tr, uk, tl (Filipino). Machine-written; need a native speaker's look. Car, track, driver and boss names stay in English.
 - Results show the 8 racers of that race, not a world ranking.
+
+## 2.3.0: the smart offer, ranks, awards, league
+**Offer after a race** (`offers.js` picks, `choose / offerText / giveOffer` in `main.js` show and give). `rank(c)` scores everything that fits the moment, `pick` takes the best. Situations: Endless run over (heart), boss beaten (his cores again), roadblock lost (the booster that answers the reason: wrecked often = shield, out of ammo or nobody hit = missiles, too slow = N2O; from the third try all three), roadblock open but stronger, one star missing, podium streak broken, exact bolts missing for the next car, gun, wheels or upgrade, rank within reach, job almost done, x2 races used up (+50% for 3 races), a better car to try, and the pay again (x3 when small, x2, or a share when big). What a player takes comes a little more often (`taste`), nothing comes twice in a row, each kind has its own number a day (`DAY`), and somebody who passes 4 or 8 times in a row sees only what is really needed (`cold`). It is a card beside the Next button; nothing waits for it.
+**Offer keys** (`config.js` `ads.offers`; every one starts from a tap): `after` the card above, `cores` `bolts` `item` shop and "not enough", `turbo` shop, `drive` test drive of a locked car in the garage, `pit` Pip's box x2, `crate2` second daily crate, `streak` puts one missed day right, `swap2` second job swap, `life` Endless heart instead of 15 cores, `twice` rank, league or welcome-back present x2. 16 a day in all while ads are on; while they are off each is a free gift once a day (`after` 3, `twice` 2).
+**Growth** (`ranks.js`, pure; `driver.js` draws). Driver rank 1-100 by XP, twelve names, a prize for each rank, three flames that only ranks give. Twelve awards with five medals each; the second medal brings a title to wear. Podium streak: +4% place money per race, up to +20%; a roadblock that held does not break it. Weekly league, five divisions: the player and eleven of the game's own drivers, whose week is fixed by a seed. The screen says they are drivers of the game. First three up, last three down; a week without a race changes nothing. Pip's box fills in 8 hours with one race worth of bolts. No countdown pressure, no invented players, nothing bought is ever lost.
+**Economy** (model with the game's own formulas, 8 races a day, last boss of the first lap): no ads 65 days (was 72), 3 ads a day 59 (was 67), many ads 54 (was 61).
+**Publishing**: Claude can push to GitHub itself (the owner connected it); `publish.ps1` then steps up to that commit and never puts an older version over a newer one.
+**Saves** stay version 6; old saves get the rank their races are worth and find earned medals waiting.
 
 ## 2.2.0: painted art and real songs
 - The owner had 82 pictures made with ChatGPT from the order "Flipwreck: art order for ChatGPT" (original designs, no brands, no text in them). The full-size PNG files (`flipwreck_art.zip`, 115 MB, and `flipwreck_art_native_sources.zip`, 147 MB) are kept by the owner, not in this repository.

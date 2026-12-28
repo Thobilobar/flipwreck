@@ -15,7 +15,7 @@ export const ads = {
   busy: () => busy,
   live: () => fake || A.enabled && names().length > 0,
   // how many of this offer are left today, and how many seconds until the next one
-  offer(k) { day(); const live = ads.live(), used = S.free[k] || 0, left = live ? Math.max(0, Math.min(O.each - used, O.total - S.ad.n)) : Math.max(0, O.free - used), gap = Date.now() - S.ad.last, wait = live && left && gap >= 0 ? Math.max(0, Math.ceil(O.wait[Math.min(S.ad.n, O.wait.length - 1)] * 60 - gap / 1000)) : 0; return { live, left, wait, can: left > 0 && !wait && !busy }; },
+  offer(k) { day(); const live = ads.live(), used = S.free[k] || 0, left = live ? Math.max(0, Math.min((O.lim?.[k] ?? O.each) - used, O.total - S.ad.n)) : Math.max(0, (O.gift?.[k] ?? O.free) - used), gap = Date.now() - S.ad.last, wait = live && left && gap >= 0 ? Math.max(0, Math.ceil(O.wait[Math.min(S.ad.n, O.wait.length - 1)] * 60 - gap / 1000)) : 0; return { live, left, wait, can: left > 0 && !wait && !busy }; },
   // -> 'reward' (give it), 'grace' (no ad could be found: once a day the gift comes anyway), 'skipped', 'none'
   async claim(k) {
     const o = ads.offer(k), got = () => { S.free[k] = (S.free[k] || 0) + 1; save(); }; if (!o.can) return 'none'; if (!o.live) { got(); return 'reward'; }

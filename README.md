@@ -28,6 +28,8 @@ Any edit inside `docs` needs a build, or phones with a saved copy will ignore it
 | `docs/js/main.js`, `ui.js` | screens and helpers |
 | `docs/js/tg.js` | the only file that talks to Telegram |
 | `docs/js/ads.js`, `mediation.js`, `networks.js`, `config.js` | when an offer may show an ad, which network goes next, how each one is spoken to, settings |
+| `docs/js/offers.js` | which offer fits after a race. Only chooses, never shows an ad |
+| `docs/js/ranks.js`, `driver.js` | driver rank, awards, titles, weekly league, streak, Pip's box; the driver page |
 | `docs/js/endless.js` | the Endless Road: roads, strength, crates |
 | `docs/js/store.js`, `keep.js` | saving and validation; Telegram copy, backup code, one window at a time |
 | `docs/js/share.js`, `card.js`, `help.js`, `boot.js` | share sheet and picture, problem report and backup sheet, start and self-repair |

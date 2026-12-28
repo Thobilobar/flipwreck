@@ -453,3 +453,117 @@ Maligayang pagbabalik!
 Araw na wala ka: {n}. Pinainit ni Pip ang makina at inihanda ito para sa iyo.
 Nabuksan ang Flipwreck sa ibang window. Huminto ang isang ito para hindi maghalo ang progreso mo.
 Dito maglaro
+Driver
+Mga medalya
+Liga
+Mga ranggo
+Mga numero
+Baguhan
+Magbabakal
+Dagang Kalsada
+Mangangaso ng Bolt
+Todo Gas
+Bakal na Driver
+Kapitan ng Daan
+Tulisan
+Pinunong Mandirigma
+Hari ng Daan
+Bangungot
+Alamat
+Laging Nauuna
+Sirkero
+Tagadurog
+Kain-Kalsada
+Mangangaso ng Boss
+Nag-aapoy
+Walang Takot
+Di Matinag
+Di Umuuwi
+Maraming Alam
+Matapat na Kaibigan
+Kolektor
+Natalong boss: {n}
+Sunod-sunod na top three: {n}
+Baligtad sa isang karera: {n}
+Karerang walang sira: {n}
+Endless na Daan, abutin ang {n}
+Natapos na gawain: {n}
+Araw na naglaro: {n}
+Mga kotseng pag-aari: {n}
+Isuot
+Bagong titulo: {what}
+Bagong medalya: {what}! Kunin sa driver page mo.
+Ranggo {n}
+Makukuha ang {what} sa ranggo {n}.
+Liga
+Ligang Kalawang
+Ligang Tanso
+Ligang Chrome
+Ligang Ginto
+Ligang Redline
+Matatapos sa {t}
+a
+o
+min
+Ikaw laban sa mga driver ng laro. May puntos ang bawat karera, at kumakarera sila kahit wala ka. Aakyat ang unang tatlo, bababa ang huling tatlo.
+Umakyat ka: {what}!
+Sa susunod na linggo: {what}. Kaya mo itong ipanalo!
+Nanatili ka sa {what}.
+Liga: {p} ka na ngayon!
+Mga karera
+Top three
+Pinakamaraming baligtad
+Pinakamahabang sunod
+Karerang walang sira
+Pinakamalayong endless
+Kinitang bolt
+Araw na naglaro
+Medalya sa liga
+Flipwreck: ranggo {n}, {what}. Mahahabol mo ba ako?
+Sunod-sunod na top three
+{n} na sunod
+Bakal ni Pip
+Nagbebenta ng bakal si Pip habang wala ka. Puno ang kahon pagkalipas ng {n} oras.
+Kasisimula pa lang ni Pip. Balik ka mamaya.
++50% kita sa {n} karera
+Dagdag-kita
+Natitirang karera: {n}
+Subukan
+Sa iyo ang {what} sa susunod na karera!
+Isa pa:
+Iligtas ang {n} araw ko
+Araw {n}! Tuloy ang sunod mo.
+Isa pang puso
+Bukas pa ang daan {n}. Huwag tumigil ngayon!
+Premyo ng boss, isa pa
+May pangalawang kahon sa trunk.
+Lahat ng tatlong booster
+Bumalik dala ang lahat ng kaya mo.
+{what} sa susunod na karera
+Mas malakas sila ng {n}. Papantay ito.
+Lumusot nang may lamang.
+Nawasak {n}×. Pananatilihin ka nito sa daan.
+Naubusan ka ng bala. Malakas ang tama nito.
+Walang nawasak na kalaban. Hahanapin sila nito.
+{n} s lang ang huli mo. Isasara nito ang agwat.
++1 bituin
+Bubukas ang harang ngayon din!
+Lalabas ang boss ngayon din!
+Iligtas ang sunod
+{n} beses sa top three. Ang susunod ay +{p}%.
+Eksaktong kulang para sa: {what}
+Iuwi ang kitang ito nang dalawang beses.
+May dagdag na {n}% ang karerang ito.
+Imaneho ang {what}
+Ang susunod mong karera, libre. Damhin ang kaibhan!
++{n} XP at naroon ka na.
+Tapusin ang gawaing ito ngayon
+Ubos na ang ×2 na karera ngayon. Tuloy ang kita!
+Nasa kondisyon ka. Pagkakitaan mo.
+Ika-9
+Ika-10
+Ika-11
+Ika-12
+Neon
+Hatinggabi
+Aurora

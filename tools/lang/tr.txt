@@ -453,3 +453,117 @@ Tekrar hoş geldin!
 Uzakta geçen gün: {n}. Pip motoru sıcak tuttu ve sana bunu hazırladı.
 Flipwreck başka bir pencerede açıldı. İlerlemen karışmasın diye bu pencere durdu.
 Burada oyna
+Sürücü
+Ödüller
+Lig
+Rütbeler
+Sayılar
+Çaylak
+Hurdacı
+Yol Faresi
+Cıvata Avcısı
+Tam Gaz
+Demir Sürücü
+Yol Kaptanı
+Kanun Kaçağı
+Savaş Lordu
+Yolun Kralı
+Kâbus
+Efsane
+En Önde
+Akrobat
+Hurda Ustası
+Yol Canavarı
+Boss Avcısı
+Alev Alev
+Gözü Kara
+Dokunulmaz
+Eve Uğramaz
+Eli Her İşe Yatkın
+Eski Dost
+Koleksiyoncu
+Yenilen boss: {n}
+Üst üste ilk üç: {n}
+Bir yarışta takla: {n}
+Kazasız yarış: {n}
+Sonsuz Yol, {n}. yola ulaş
+Biten görev: {n}
+Oynanan gün: {n}
+Sahip olunan araba: {n}
+Tak
+Yeni unvan: {what}
+Yeni madalya: {what}! Sürücü sayfandan al.
+Rütbe {n}
+{what}, {n}. rütbeyle gelir.
+Lig
+Pas Ligi
+Bakır Ligi
+Krom Ligi
+Altın Ligi
+Kırmızı Lig
+Bitişe {t}
+g
+sa
+dk
+Sen ve oyunun sürücüleri. Her yarış puan getirir, sen yokken de yarışırlar. İlk üç yükselir, son üç düşer.
+Yükseldin: {what}!
+Gelecek hafta: {what}. Bunu kazanabilirsin!
+Yerinde kaldın: {what}.
+Lig: artık {p} sıradasın!
+Yarışlar
+İlk üç
+Bir yarışta en çok takla
+En uzun seri
+Kazasız yarışlar
+En iyi sonsuz yol
+Kazanılan cıvata
+Oynanan gün
+Lig madalyaları
+Flipwreck: rütbe {n}, {what}. Beni yakalar mısın?
+Üst üste ilk üç
+{n} yarışlık seri
+Pip'in hurdası
+Sen yokken Pip hurda satar. Kutusu {n} saatte dolar.
+Pip daha yeni başladı. Biraz sonra gel.
+{n} yarış +%50 kazanç
+Kazanç takviyesi
+Kalan yarış: {n}
+Dene
+{what} sonraki yarışta senin!
+Bir tane daha:
+{n} günümü koru
+Gün {n}! Serin sürüyor.
+Bir kalp daha
+{n}. yol hâlâ açık. Şimdi durma!
+Boss ödülü bir daha
+Bagajda ikinci bir kutu vardı.
+Üç takviye birden
+Taşıyabildiğin her şeyle geri dön.
+Sonraki yarışa {what}
+{n} daha güçlüler. Bu farkı kapatır.
+Önde başlayıp yar geç.
+{n}× hurda oldun. Bu seni yolda tutar.
+Mermin bitti. Bu sert vurur.
+Hiç rakip parçalamadın. Bu onları bulur.
+Yalnızca {n} sn geridesin. Bu farkı kapatır.
++1 yıldız
+Barikat hemen şimdi açılır!
+Boss hemen şimdi çıkar!
+Seriyi kurtar
+{n} kez ilk üçte. Sonraki +%{p} öder.
+Tam eksik olan kadar: {what}
+Bu kazancı iki kez al.
+Bu yarış %{n} fazla öder.
+{what} sür
+Sonraki yarışın, bedava. Farkı hisset!
++{n} XP ve tamam.
+Bu görevi şimdi bitir
+Bugünkü ×2 yarışlar bitti. Para gelmeye devam etsin!
+Formdasın. Karşılığını al.
+9.
+10.
+11.
+12.
+Neon
+Gece Yarısı
+Aurora

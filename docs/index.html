@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-BqJrTIMblZMgMBJfAUIT7HVo4F+f5bEZT67U8m0o4Ck=' 'sha256-vxRKp8CGTG5CQeSxmuVLAzaRBN+WhDxYb+Tkrsooixk=' https://telegram.org; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://flipwreck.thobilobar.workers.dev/ https://thobilobar.github.io/flipwreck/; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-KAusfovDQUThCeC80XqmJj1czRob/E9NjCvfHfq/OeA=' 'sha256-vxRKp8CGTG5CQeSxmuVLAzaRBN+WhDxYb+Tkrsooixk=' https://telegram.org; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://flipwreck.thobilobar.workers.dev/ https://thobilobar.github.io/flipwreck/; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <script>(function () {
 var A = 'https://flipwreck.thobilobar.workers.dev/', B = 'https://thobilobar.github.io/flipwreck/', h = location.href, on = h.indexOf(A) === 0 ? 1 : h.indexOf(B) === 0 ? 2 : 0, WEEK = 6048e5, hash = location.hash;
 function mem(k, v) { try { if (v === undefined) return localStorage.getItem('fw_' + k); if (v === null) localStorage.removeItem('fw_' + k); else localStorage.setItem('fw_' + k, v); } catch (e) { } return null; }
@@ -26,31 +26,34 @@ if (on === 1) { if (fresh('out', WEEK)) return go(B, 1); setTimeout(function () 
 <meta name="description" content="Race, flip and wreck. An offline stunt racing game.">
 <meta property="og:title" content="Flipwreck"><meta property="og:description" content="Race, flip and wreck."><meta property="og:image" content="https://flipwreck.thobilobar.workers.dev/assets/cover.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="628">
 <link rel="icon" href="assets/icon-192.png"><link rel="apple-touch-icon" href="assets/icon-192.png"><link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="css/app.css?v=086395d611"><link rel="preload" href="fonts/russo.woff2" as="font" type="font/woff2" crossorigin>
-<script type="importmap">{"imports":{"./js/adcheck.js":"./js/adcheck.js?v=7b546deb9d","./js/ads.js":"./js/ads.js?v=162624d9c2","./js/audio.js":"./js/audio.js?v=259cc98a42","./js/body.js":"./js/body.js?v=58a5315a8d","./js/cam.js":"./js/cam.js?v=d17a9f5b0e","./js/car.js":"./js/car.js?v=f843288b9e","./js/card.js":"./js/card.js?v=fa2a3ae8f5","./js/config.js":"./js/config.js?v=69276f7906","./js/data.js":"./js/data.js?v=76754aee49","./js/endless.js":"./js/endless.js?v=4a48002380","./js/friend.js":"./js/friend.js?v=5e9efcf864","./js/help.js":"./js/help.js?v=6e177f3fbd","./js/i18n.js":"./js/i18n.js?v=02082bb337","./js/ink.js":"./js/ink.js?v=59a3ff95d7","./js/keep.js":"./js/keep.js?v=81a91c1744","./js/lang/en.js":"./js/lang/en.js?v=1cfed99fdd","./js/lang/es.js":"./js/lang/es.js?v=95876dc4ec","./js/lang/hi.js":"./js/lang/hi.js?v=4a21efb74b","./js/lang/id.js":"./js/lang/id.js?v=95e8d85d36","./js/lang/pt.js":"./js/lang/pt.js?v=782628237a","./js/lang/ru.js":"./js/lang/ru.js?v=f9b9d0c1b7","./js/lang/tl.js":"./js/lang/tl.js?v=ba9ad84298","./js/lang/tr.js":"./js/lang/tr.js?v=5f94794d78","./js/lang/uk.js":"./js/lang/uk.js?v=7737bc9876","./js/main.js":"./js/main.js?v=0a01c7a951","./js/mediation.js":"./js/mediation.js?v=3edcf5a9c8","./js/networks.js":"./js/networks.js?v=363f42ee04","./js/render.js":"./js/render.js?v=cdf6223a8d","./js/rng.js":"./js/rng.js?v=b7568cba66","./js/share.js":"./js/share.js?v=2193353284","./js/sim.js":"./js/sim.js?v=ed751c85ef","./js/store.js":"./js/store.js?v=105321599f","./js/tg.js":"./js/tg.js?v=78485dbdab","./js/track.js":"./js/track.js?v=50e19eba2d","./js/ui.js":"./js/ui.js?v=b69002ea19"}}</script>
+<link rel="stylesheet" href="css/app.css?v=2e0d3bfec5"><link rel="preload" href="fonts/russo.woff2" as="font" type="font/woff2" crossorigin>
+<script type="importmap">{"imports":{"./js/adcheck.js":"./js/adcheck.js?v=7b546deb9d","./js/ads.js":"./js/ads.js?v=3526f7a6ee","./js/audio.js":"./js/audio.js?v=259cc98a42","./js/body.js":"./js/body.js?v=58a5315a8d","./js/cam.js":"./js/cam.js?v=d17a9f5b0e","./js/car.js":"./js/car.js?v=f843288b9e","./js/card.js":"./js/card.js?v=fa2a3ae8f5","./js/config.js":"./js/config.js?v=81025e2fc3","./js/data.js":"./js/data.js?v=7384cdc23b","./js/driver.js":"./js/driver.js?v=2d73ff8194","./js/endless.js":"./js/endless.js?v=4a48002380","./js/friend.js":"./js/friend.js?v=5e9efcf864","./js/help.js":"./js/help.js?v=6e177f3fbd","./js/i18n.js":"./js/i18n.js?v=02082bb337","./js/ink.js":"./js/ink.js?v=59a3ff95d7","./js/keep.js":"./js/keep.js?v=81a91c1744","./js/lang/en.js":"./js/lang/en.js?v=a971827195","./js/lang/es.js":"./js/lang/es.js?v=28c0546660","./js/lang/hi.js":"./js/lang/hi.js?v=927d9d4ef0","./js/lang/id.js":"./js/lang/id.js?v=4f0f2e8986","./js/lang/pt.js":"./js/lang/pt.js?v=a6097bd1ed","./js/lang/ru.js":"./js/lang/ru.js?v=f9323d0614","./js/lang/tl.js":"./js/lang/tl.js?v=1ec3c3f433","./js/lang/tr.js":"./js/lang/tr.js?v=9b4c341ab9","./js/lang/uk.js":"./js/lang/uk.js?v=0c0f65042a","./js/main.js":"./js/main.js?v=31628e3275","./js/mediation.js":"./js/mediation.js?v=3edcf5a9c8","./js/networks.js":"./js/networks.js?v=363f42ee04","./js/offers.js":"./js/offers.js?v=c63e81527c","./js/ranks.js":"./js/ranks.js?v=94eb17fd26","./js/render.js":"./js/render.js?v=cdf6223a8d","./js/rng.js":"./js/rng.js?v=b7568cba66","./js/share.js":"./js/share.js?v=2193353284","./js/sim.js":"./js/sim.js?v=ed751c85ef","./js/store.js":"./js/store.js?v=5389bbd05c","./js/tg.js":"./js/tg.js?v=78485dbdab","./js/track.js":"./js/track.js?v=50e19eba2d","./js/ui.js":"./js/ui.js?v=b69002ea19"}}</script>
 <link rel="modulepreload" href="js/adcheck.js?v=7b546deb9d">
-<link rel="modulepreload" href="js/ads.js?v=162624d9c2">
+<link rel="modulepreload" href="js/ads.js?v=3526f7a6ee">
 <link rel="modulepreload" href="js/audio.js?v=259cc98a42">
 <link rel="modulepreload" href="js/body.js?v=58a5315a8d">
 <link rel="modulepreload" href="js/cam.js?v=d17a9f5b0e">
 <link rel="modulepreload" href="js/car.js?v=f843288b9e">
 <link rel="modulepreload" href="js/card.js?v=fa2a3ae8f5">
-<link rel="modulepreload" href="js/config.js?v=69276f7906">
-<link rel="modulepreload" href="js/data.js?v=76754aee49">
+<link rel="modulepreload" href="js/config.js?v=81025e2fc3">
+<link rel="modulepreload" href="js/data.js?v=7384cdc23b">
+<link rel="modulepreload" href="js/driver.js?v=2d73ff8194">
 <link rel="modulepreload" href="js/endless.js?v=4a48002380">
 <link rel="modulepreload" href="js/friend.js?v=5e9efcf864">
 <link rel="modulepreload" href="js/help.js?v=6e177f3fbd">
 <link rel="modulepreload" href="js/i18n.js?v=02082bb337">
 <link rel="modulepreload" href="js/ink.js?v=59a3ff95d7">
 <link rel="modulepreload" href="js/keep.js?v=81a91c1744">
-<link rel="modulepreload" href="js/main.js?v=0a01c7a951">
+<link rel="modulepreload" href="js/main.js?v=31628e3275">
 <link rel="modulepreload" href="js/mediation.js?v=3edcf5a9c8">
 <link rel="modulepreload" href="js/networks.js?v=363f42ee04">
+<link rel="modulepreload" href="js/offers.js?v=c63e81527c">
+<link rel="modulepreload" href="js/ranks.js?v=94eb17fd26">
 <link rel="modulepreload" href="js/render.js?v=cdf6223a8d">
 <link rel="modulepreload" href="js/rng.js?v=b7568cba66">
 <link rel="modulepreload" href="js/share.js?v=2193353284">
 <link rel="modulepreload" href="js/sim.js?v=ed751c85ef">
-<link rel="modulepreload" href="js/store.js?v=105321599f">
+<link rel="modulepreload" href="js/store.js?v=5389bbd05c">
 <link rel="modulepreload" href="js/tg.js?v=78485dbdab">
 <link rel="modulepreload" href="js/track.js?v=50e19eba2d">
 <link rel="modulepreload" href="js/ui.js?v=b69002ea19">
@@ -59,6 +62,6 @@ if (on === 1) { if (fresh('out', WEEK)) return go(B, 1); setTimeout(function () 
 <body>
 <div id="splash"><img src="assets/icon-192.png" alt=""><b>FLIPWRECK</b><p id="msg"></p></div>
 <main id="stage"><canvas id="cv"></canvas><div id="screen"></div><div id="sheets"></div><div id="toasts" aria-live="polite"></div></main>
-<script type="module" src="js/main.js?v=0a01c7a951"></script>
+<script type="module" src="js/main.js?v=31628e3275"></script>
 </body>
 </html>
