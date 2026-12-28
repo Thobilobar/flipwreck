@@ -1,6 +1,6 @@
 # Project state (public-safe)
 
-**Version** 2.3.0, 28 December 2026. Main address: https://flipwreck.thobilobar.workers.dev/ (Cloudflare) - spare: https://thobilobar.github.io/flipwreck/ - bot: https://t.me/FlipwreckGameBot
+**Version** 2.3.1, 28 December 2026. Main address: https://flipwreck.thobilobar.workers.dev/ (Cloudflare) - spare: https://thobilobar.github.io/flipwreck/ - bot: https://t.me/FlipwreckGameBot
 
 ## Decisions
 - Name Flipwreck: quick web search found no racing game with it. No trademark search was done.
@@ -11,6 +11,12 @@
 - Saves are plain JSON, validated field by field, with a backup copy and a Telegram cloud copy. Not encrypted: there is nothing of value to protect.
 - Languages: en, ru, pt, es, id, hi, tr, uk, tl (Filipino). Machine-written; need a native speaker's look. Car, track, driver and boss names stay in English.
 - Results show the 8 racers of that race, not a world ranking.
+
+## 2.3.1: new race songs, time to read
+- The owner disliked the race songs of 2.2 and likes the menu song. Measured: 75 to 85% of the old ones was rumble under 250 Hz, buzzing raw waves played fast runs, the tune came after 13 s and the loop was 27 s.
+- `music.js` (new, pure, tested in Node): five songs of 32 bars (58 to 74 s): coming in, hook, lift, break, hook again. The menu's bell and round bass, modelled plucked strings (Karplus-Strong: twang guitar, oud, harp, muted, low chug), bows, horns, hand-made drums, side to side echo, room, stereo. Canyon 112, ice 104, city 116, dunes 106, boss 132 beats a minute. Balance measured against the menu song. The menu song itself is unchanged (at most 1 step of 32767).
+- The song of the race is made by a Worker (the same file started once more), about 1 s of work, so nothing waits for it; without Workers it is done in 11 ms steps while loading. The menu song goes on until the race begins.
+- Loading screen: stays 4.5 to 7.5 s by the length of the tip, counted from its start; once all is loaded a tap goes on. Tips come in a shuffled round of 16.
 
 ## 2.3.0: the smart offer, ranks, awards, league
 **Offer after a race** (`offers.js` picks, `choose / offerText / giveOffer` in `main.js` show and give). `rank(c)` scores everything that fits the moment, `pick` takes the best. Situations: Endless run over (heart), boss beaten (his cores again), roadblock lost (the booster that answers the reason: wrecked often = shield, out of ammo or nobody hit = missiles, too slow = N2O; from the third try all three), roadblock open but stronger, one star missing, podium streak broken, exact bolts missing for the next car, gun, wheels or upgrade, rank within reach, job almost done, x2 races used up (+50% for 3 races), a better car to try, and the pay again (x3 when small, x2, or a share when big). What a player takes comes a little more often (`taste`), nothing comes twice in a row, each kind has its own number a day (`DAY`), and somebody who passes 4 or 8 times in a row sees only what is really needed (`cold`). It is a card beside the Next button; nothing waits for it.

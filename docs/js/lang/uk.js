@@ -568,5 +568,6 @@ export default {
  "p12": "12-те",
  "f.neon": "Неон",
  "f.midnight": "Північ",
- "f.aurora": "Сяйво"
+ "f.aurora": "Сяйво",
+ "tapGo": "Торкнись, щоб почати"
 };

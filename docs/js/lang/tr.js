@@ -568,5 +568,6 @@ export default {
  "p12": "12.",
  "f.neon": "Neon",
  "f.midnight": "Gece Yarısı",
- "f.aurora": "Aurora"
+ "f.aurora": "Aurora",
+ "tapGo": "Başlamak için dokun"
 };

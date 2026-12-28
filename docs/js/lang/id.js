@@ -568,5 +568,6 @@ export default {
  "p12": "ke-12",
  "f.neon": "Neon",
  "f.midnight": "Tengah Malam",
- "f.aurora": "Aurora"
+ "f.aurora": "Aurora",
+ "tapGo": "Ketuk untuk mulai"
 };

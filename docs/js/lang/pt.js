@@ -568,5 +568,6 @@ export default {
  "p12": "12º",
  "f.neon": "Neon",
  "f.midnight": "Meia-noite",
- "f.aurora": "Aurora"
+ "f.aurora": "Aurora",
+ "tapGo": "Toque para começar"
 };

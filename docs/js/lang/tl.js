@@ -568,5 +568,6 @@ export default {
  "p12": "Ika-12",
  "f.neon": "Neon",
  "f.midnight": "Hatinggabi",
- "f.aurora": "Aurora"
+ "f.aurora": "Aurora",
+ "tapGo": "Pindutin para magsimula"
 };

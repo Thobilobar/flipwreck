@@ -1,4 +1,5 @@
-// All sound is synthesised here. No audio files. The songs are rendered once into memory, so music costs nothing while a race runs.
+// All sound is synthesised here. No audio files. The songs are made once and kept in memory, so music costs nothing while a race runs.
+import { render, RACE_SONGS, here } from './music.js';
 let C = null, out, mus, sfxOn = true, musOn = true, noise, eng = null, wnd = null, vol = 1, pit = 1, mode = 'menu', deck = null; const LOUD = .42;
 export function unlock() { if (C) { if (C.state !== 'running') C.resume().catch(() => { }); return; } const A = window.AudioContext || window.webkitAudioContext; if (!A) return; try { C = new A(); out = C.createDynamicsCompressor(); out.connect(C.destination); mus = C.createGain(); mus.gain.value = musOn ? LOUD : 0; mus.connect(out); noise = C.createBuffer(1, C.sampleRate, C.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; play(); } catch { C = null; } }
 export function setAudio(s, m) { sfxOn = s; musOn = m; if (C) { mus.gain.setTargetAtTime(m ? LOUD : 0, C.currentTime, .1); if (m) play(); } if (!s) { engine(false); if (wnd) wnd.g.gain.setTargetAtTime(0, C.currentTime, .05); } }
@@ -28,15 +29,9 @@ export function engine(on, rpm = 0, boost = false) {
 }
 const bend = k => { const c = new Float32Array(257); for (let i = 0; i < 257; i++) c[i] = Math.tanh((i / 128 - 1) * k) / Math.tanh(k); return c; };
 // ---------- the songs ----------
-// key: half tones above A. prog: the chord of each of 8 bars. The rest is written in sixteenths, one letter a note (0-9, a = 10, b = 11 ...), a dot is silence.
-const SONG = {
-  menu: { bpm: 92, key: 0, prog: [0, 0, -4, -2, 0, 0, 3, -2], bass: '0.....0.3...0...', kick: 'x.....x...x.....', snare: '....x.......x...', hat: 'x.x.x.x.x.x.x.xx', stab: 'x.......x.......', lead: 'c.....f...h.....f.....c.a.......c.....f...h...j.h.f.....c.......', tone: 'triangle' },
-  canyon: { bpm: 140, key: 0, prog: [0, 0, 3, -2, 0, 0, -4, -2], bass: '0.000.0.0.000.3.', kick: 'x...x...x...x.x.', snare: '....x.......x..x', hat: '..x...x...x...x.', stab: 'x..x..x.....x...', lead: 'c..c..f.h.f.c.a.c..c..f.j.h.f...c..c..f.h.f.c.a.7.a.c.......a...', tone: 'sawtooth' },
-  frost: { bpm: 132, key: 5, prog: [0, -4, 3, -2, 0, -4, -2, -2], bass: '0...0.0.0...0.7.', kick: 'x.....x.x.....x.', snare: '....x.......x...', hat: 'x.xxx.xxx.xxx.xx', stab: 'x...............', lead: 'c.f.j.m.o.m.j.f.c.f.j.m.o.r.m.j.c.e.j.l.o.l.j.e.c.f.h.m.j...f...', tone: 'triangle' },
-  city: { bpm: 150, key: -5, prog: [0, 0, 1, 0, 0, 0, 3, 1], bass: '00.00.0000.00.10', kick: 'x..x..x.x..x..x.', snare: '....x.......x.x.', hat: 'xxxxxxxxxxxxxxxx', stab: 'x.x...x...x.....', lead: 'c...d.c.....a...c...d.g.f.d.c...c...d.c.....j...i.h.g.f.d...c...', tone: 'square' },
-  dunes: { bpm: 144, key: 2, prog: [0, 0, 1, 0, 0, 0, -2, 1], bass: '0.0.0.0.1.0.0.4.', kick: 'x...x...x...x...', snare: '....x..x....x...', hat: 'x.x.x.x.x.x.x.x.', stab: 'x.....x.....x...', lead: 'c.d.g.d.c...a.8.c.d.g.h.g.d.c...j.h.g.d.g...d.c.a.8.7.8.a...c...', tone: 'sawtooth' },
-  boss: { bpm: 160, key: -3, prog: [0, 0, 1, 0, 0, 0, 6, 5], bass: '0.0.0.1.0.0.6.5.', kick: 'x.x.x.x.x.x.x.xx', snare: '....x.......x...', hat: 'x.xxx.xxx.xxx.xx', stab: 'x..x..x.x..x..x.', lead: 'c.c.d.c.i.h.d.c.c.c.d.c.j.i.h.d.c.c.d.c.i.h.d.c.o...n...i...h...', tone: 'square' },
-};
+// The menu song is put together from the browser's own oscillators. The songs of the races are in music.js.
+// prog: the chord of each of 8 bars. The rest is written in sixteenths, one letter a note (0-9, a = 10, b = 11 ...), a dot is silence.
+const MENU = { bpm: 92, prog: [0, 0, -4, -2, 0, 0, 3, -2], bass: '0.....0.3...0...', kick: 'x.....x...x.....', snare: '....x.......x...', hat: 'x.x.x.x.x.x.x.xx', lead: 'c.....f...h.....f.....c.a.......c.....f...h...j.h.f.....c.......' };
 const BARS = 16, made = {}, kits = {};
 // The drums are worked out by hand, a few short sounds that are then simply added into the song.
 function kit(rate) {
@@ -48,32 +43,38 @@ function kit(rate) {
     hat: mk(.045, (t, ph, st) => hp(st, N(), k5) * Math.exp(-t * 95)), open: mk(.13, (t, ph, st) => hp(st, N(), k5) * Math.exp(-t * 26)), crash: mk(1.5, (t, ph, st) => hp(st, N(), k5) * Math.exp(-t * 3.2)),
   };
 }
-// One song, 16 bars: drums and bass, then the chords, then the tune, a pause to breathe, and the run back to the start. What still rings at the end is laid over the beginning, so the loop has no gap.
+// A race song is worked out by a helper beside the game, so neither the loading picture nor a race ever waits for it. Where a phone has no such helper, it is done here in small steps.
+let helper = typeof Worker === 'function'; export const beside = () => helper;
+const aside = (name, rate) => new Promise((ok, no) => { const w = new Worker(here, { type: 'module' }), end = f => x => { clearTimeout(i); w.terminate(); f(x); }, i = setTimeout(end(no), 25000); w.onmessage = end(e => ok(e.data)); w.onerror = end(no); w.postMessage({ name, rate }); });
+const steps = async (name, rate) => { const g = render(name, rate); let s, t = performance.now(); while (!(s = g.next()).done) if (performance.now() - t > 11) { await new Promise(r => setTimeout(r)); if (!musOn) throw 0; t = performance.now(); } return s.value; };
+const work = async name => { let rate = 24000, q; try { C.createBuffer(2, 1, rate); } catch { rate = 44100; } try { if (helper) try { q = await aside(name, rate); } catch { helper = false; } q = q || await steps(name, rate); const B = C.createBuffer(2, q.l.length, rate); B.copyToChannel(q.l, 0); B.copyToChannel(q.r, 1); return B; } catch { delete made[name]; return null; } };
+// The menu song, 16 bars: drums and bass, then the tune, then the chords, a pause to breathe, and the run back to the start. What still rings at the end is laid over the beginning, so the loop has no gap.
 export function compose(name) {
-  if (made[name]) return made[name]; const q = SONG[name], O = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!q || !O) return Promise.resolve(null);
-  let A, rate = 24000; const calm = name === 'menu', d = 60 / q.bpm / 4, len = d * 16 * BARS, tail = 1.2; try { A = new O(1, Math.ceil((len + tail) * rate), rate); } catch { rate = 44100; try { A = new O(1, Math.ceil((len + tail) * rate), rate); } catch { return Promise.resolve(null); } }
-  const hz = m => 55 * Math.pow(2, (m + q.key) / 12), node = (n, v) => { const x = A[`create${n}`](); if (v) for (const k in v) x[k].value = v[k]; return x; };
-  const mix = node('Gain'), dirt = node('WaveShaper'), cab = node('BiquadFilter', { frequency: calm ? 1800 : 3000 }), cut = node('BiquadFilter', { frequency: 260 }), gd = node('Gain', { gain: calm ? .17 : .26 }), echo = node('Delay', { delayTime: d * 3 }), fb = node('Gain', { gain: .32 }), wet = node('Gain', { gain: .34 }); dirt.curve = bend(6); cut.type = 'highpass'; mix.connect(A.destination); dirt.connect(cut); cut.connect(cab); cab.connect(gd); gd.connect(mix); echo.connect(fb); fb.connect(echo); echo.connect(wet); wet.connect(mix);
+  if (made[name]) return made[name]; if (RACE_SONGS.includes(name)) return C ? made[name] = work(name) : Promise.resolve(null); const q = MENU, O = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!q || !O) return Promise.resolve(null);
+  let A, rate = 24000; const d = 60 / q.bpm / 4, len = d * 16 * BARS, tail = 1.2; try { A = new O(1, Math.ceil((len + tail) * rate), rate); } catch { rate = 44100; try { A = new O(1, Math.ceil((len + tail) * rate), rate); } catch { return Promise.resolve(null); } }
+  const hz = m => 55 * Math.pow(2, m / 12), node = (n, v) => { const x = A[`create${n}`](); if (v) for (const k in v) x[k].value = v[k]; return x; };
+  const mix = node('Gain'), dirt = node('WaveShaper'), cab = node('BiquadFilter', { frequency: 1800 }), cut = node('BiquadFilter', { frequency: 260 }), gd = node('Gain', { gain: .17 }), echo = node('Delay', { delayTime: d * 3 }), fb = node('Gain', { gain: .32 }), wet = node('Gain', { gain: .34 }); dirt.curve = bend(6); cut.type = 'highpass'; mix.connect(A.destination); dirt.connect(cut); cut.connect(cab); cab.connect(gd); gd.connect(mix); echo.connect(fb); fb.connect(echo); echo.connect(wet); wet.connect(mix);
   // the bass is one voice with one filter for the whole song
   const bs = node('Oscillator'), bf = node('BiquadFilter', { Q: 6 }), bg = node('Gain', { gain: 0 }), sub = node('Oscillator'), sg = node('Gain', { gain: .42 }); bs.type = 'sawtooth'; bs.connect(bf); bf.connect(bg); sub.connect(sg); sg.connect(bg); bg.connect(mix); bs.start(); sub.start();
-  const bass = (f, t, l) => { bs.frequency.setValueAtTime(f, t); sub.frequency.setValueAtTime(f, t); bf.frequency.setValueAtTime(calm ? 1100 : 2100, t); bf.frequency.exponentialRampToValueAtTime(calm ? 320 : 480, t + l); bg.gain.setValueAtTime(.0001, t); bg.gain.exponentialRampToValueAtTime(.225, t + .005); bg.gain.exponentialRampToValueAtTime(.001, t + l); };
+  const bass = (f, t, l) => { bs.frequency.setValueAtTime(f, t); sub.frequency.setValueAtTime(f, t); bf.frequency.setValueAtTime(1100, t); bf.frequency.exponentialRampToValueAtTime(320, t + l); bg.gain.setValueAtTime(.0001, t); bg.gain.exponentialRampToValueAtTime(.225, t + .005); bg.gain.exponentialRampToValueAtTime(.001, t + l); };
   const tone = (type, f, t, l, v, to, a = .004, det = 0, hold = 0) => { const n = node('Oscillator', { detune: det }), g = node('Gain', { gain: 0 }); n.type = type; n.frequency.value = f; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + a); if (hold) g.gain.setValueAtTime(v, t + l * .7); g.gain.exponentialRampToValueAtTime(.0001, t + l); n.connect(g); g.connect(to); n.start(t); n.stop(t + l + .02); };
-  const lead = node('BiquadFilter', { frequency: 3600 }), num = c => c === '.' || c === undefined ? null : parseInt(c, 36), soft = q.tone === 'triangle', long = calm || name === 'frost', hits = []; lead.connect(mix); lead.connect(echo);
-  for (let bar = 0; bar < BARS; bar++) { const ch = q.prog[bar % 8], rest = bar === 12 || bar === 13, chords = bar >= 4, tune = calm ? bar >= 2 : bar >= 8 && !rest, last = bar === 7 || bar === 15;
-    if (chords && (rest || long)) for (const n of [12, 19, 24]) tone('sawtooth', hz(ch + n), bar * 16 * d, d * 16, .13, dirt, .03, n % 5, 1);
+  const lead = node('BiquadFilter', { frequency: 3600 }), num = c => c === '.' || c === undefined ? null : parseInt(c, 36), hits = []; lead.connect(mix); lead.connect(echo);
+  for (let bar = 0; bar < BARS; bar++) { const ch = q.prog[bar % 8], rest = bar === 12 || bar === 13, chords = bar >= 4, tune = bar >= 2, last = bar === 7 || bar === 15;
+    if (chords) for (const n of [12, 19, 24]) tone('sawtooth', hz(ch + n), bar * 16 * d, d * 16, .13, dirt, .03, n % 5, 1);
     for (let i = 0; i < 16; i++) { const t = (bar * 16 + i) * d, b = num(q.bass[i]), fill = last && i > 9;
       if (b !== null && !(rest && i % 8)) bass(hz(ch + b), t, d * (q.bass[i + 1] === '.' ? 1.7 : .92));
       if (q.kick[i] === 'x' && !rest) hits.push(['kick', t, .62]); if (fill || q.snare[i] === 'x' && !rest) hits.push(['snare', t, fill ? .3 + (i - 9) * .05 : .56]); if (q.hat[i] === 'x' && bar) hits.push([i % 4 === 2 ? 'open' : 'hat', t, i % 4 === 2 ? .24 : .3]);
-      if (chords && !rest && !long && q.stab[i] === 'x') for (const n of [12, 19, 24]) tone('sawtooth', hz(ch + n), t, d * 2.6, .42, dirt, .003, n % 7 - 3);
-      const m = num(q.lead[(bar % 4) * 16 + i]); if (tune && m !== null) { const f = hz(m + (name === 'frost' ? 12 : 12)); if (soft) { tone('triangle', f, t, d * 5, .36, lead, .002); tone('sine', f * 2, t, d * 2.5, .1, lead, .002); } else { tone(q.tone, f, t, d * 2.4, q.tone === 'square' ? .2 : .26, lead); tone(q.tone, f, t, d * 2.4, .07, lead, .02, 11); } }
+      const m = num(q.lead[(bar % 4) * 16 + i]); if (tune && m !== null) { const f = hz(m + 12); tone('triangle', f, t, d * 5, .36, lead, .002); tone('sine', f * 2, t, d * 2.5, .1, lead, .002); }
     }
     if (bar === 0 || bar === 8) hits.push(['crash', bar * 16 * d, .34]);
   }
   return made[name] = A.startRendering().then(r => { const x = r.getChannelData(0), n = Math.round(len * rate), B = A.createBuffer(1, n, rate), y = B.getChannelData(0), D = kit(rate); let top = 0; y.set(x.subarray(0, n)); for (let i = 0; i < x.length - n; i++) y[i] += x[n + i]; for (const [k, t, v] of hits) { const a = D[k], o = Math.round(t * rate); for (let i = 0; i < a.length; i++) y[(o + i) % n] += a[i] * v; } for (let i = 0; i < n; i++) { const a = Math.abs(y[i] = Math.tanh(y[i] * 1.2)); if (a > top) top = a; } const k = .8 / (top || 1); for (let i = 0; i < n; i++) y[i] *= k; return B; }).catch(() => { delete made[name]; return null; });
 }
+// The loading screen asks for the song of the race ahead; the menu song goes on until the race begins.
+export const prepare = name => C && musOn && RACE_SONGS.includes(name) ? compose(name) : Promise.resolve(null);
 // Puts the wanted song on. The old one fades out under it; songs of other worlds are forgotten, so memory stays small.
 function play() {
-  if (!C || !musOn || deck && deck.name === mode) return; const name = SONG[mode] ? mode : 'menu', old = deck, me = deck = { name: mode };
+  if (!C || !musOn || deck && deck.name === mode) return; const name = RACE_SONGS.includes(mode) ? mode : 'menu', old = deck, me = deck = { name: mode };
   if (old && old.g) { old.g.gain.setTargetAtTime(0, C.currentTime, .22); setTimeout(() => { try { old.s.stop(); old.g.disconnect(); } catch { } }, 1400); }
-  compose(name).then(b => { if (deck !== me || !b) return; for (const k in made) if (k !== name && k !== 'menu') delete made[k]; const s = C.createBufferSource(), g = C.createGain(); s.buffer = b; s.loop = true; g.gain.value = 0; g.gain.setTargetAtTime(1, C.currentTime, .12); s.connect(g); g.connect(mus); s.start(); Object.assign(me, { s, g }); });
+  compose(name).then(b => { if (deck !== me || !b) return; for (const k in made) if (k !== name && k !== 'menu') delete made[k]; const s = C.createBufferSource(), g = C.createGain(); s.buffer = b; s.loop = true; g.gain.value = 0; g.gain.setTargetAtTime(name === 'menu' ? 1 : .8, C.currentTime, .12); s.connect(g); g.connect(mus); s.start(); Object.assign(me, { s, g }); });
 }

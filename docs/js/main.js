@@ -5,7 +5,7 @@ import { S, save, bump, bossAt, newEvents, autoRace, dailyReward, taskReward, ad
 import { CARS, LANES, GUN_STEPS, WEAPONS, WHEELS, ITEMS, FLAMES, FLAME, TRACKS, MODES, BOSSES, CREWS, purse, lootOf, stagePay, legsOf, starsFor, STARS, needOf, gateNeed, oddsOf, formPay, formAfter, WEAR, recKey, bossLook, bossTrack, RIGS, twinCar, twinUp, PARTS, partCost, STRIPES, DECALS, STRIPE_PRICE, DECAL_PRICE, COLOR_PRICE, carById, weaponById, wheelById, trackById, upgradeCost, gunCost } from './data.js';
 import { t, setLang, lang, LANGS, num, clock, pickLang } from './i18n.js';
 import { $, esc, IC, stage, layout, toStage, dragScroll, toast, sheet, topSheet, closeSheets, on, ask, lead, burst, notice } from './ui.js';
-import { sfx, wind, unlock, setAudio, engine, setEngine, hush, setMusic } from './audio.js';
+import { sfx, wind, unlock, setAudio, engine, setEngine, hush, setMusic, prepare, beside } from './audio.js';
 import { asset, loadImg, envFiles, commonFiles, carFiles, createView, paintReady, carSprite } from './render.js';
 import { MOUNT, PAINT, partSprite, decalSprite } from './body.js';
 import { follow, viewW } from './cam.js';
@@ -259,18 +259,25 @@ function endDone(ev, r, st) {
 // ---------- race ----------
 const ENGINE = { mudlark: 1, jackal: 1.12, drayman: .8, velour: 1.2, nightcab: .88, centipede: .76, comet: 1.34, monolith: .7 }; // light cars rev higher
 const cvs = () => $('#cv'); let view = null;
+// Tips come in a shuffled round, so none returns before all have been seen. The loading screen stays long enough to read its tip; once everything is there, a tap goes on at once.
+let tips = []; const nextTip = () => { if (!tips.length) tips = Array.from({ length: 16 }, (_, i) => i + 1).sort(() => Math.random() - .5); return tips.pop(); };
+const readTime = text => clamp(2400 + 58 * text.length, 4500, 7500);
 async function startRace(ev) {
-  race0 = ev.end ? 'end' : ''; const use = ev.end ? {} : items, trial = !ev.end && !MODES[ev.mode].twins && tryCar || ''; tryCar = ''; ev.trial = trial; const T = trackById(ev.track); const tip = 1 + Math.floor(Math.random() * 16);
-  show('loading', `<div class="ld"><i class="lart" style="background-image:url(${asset(ev.end ? 'endless' : 'key')})"></i><img class="spin" src="${asset('wheel-' + S.wheel)}" alt=""><h2>${t('loading')}</h2><div class="bar"><i></i></div><p>${t(S.stats.races < 1 ? 'hTurn' : 'tip' + tip)}</p></div>`); setMusic(ev.boss ? 'boss' : T.env); setEngine(ENGINE[trial || S.car]); const me = {}; race = me;
+  race0 = ev.end ? 'end' : ''; const use = ev.end ? {} : items, trial = !ev.end && !MODES[ev.mode].twins && tryCar || ''; tryCar = ''; ev.trial = trial; const T = trackById(ev.track), text = t(S.stats.races < 1 ? 'hTurn' : 'tip' + nextTip()), born = performance.now(), song = ev.boss ? 'boss' : T.env;
+  show('loading', `<div class="ld"><i class="lart" style="background-image:url(${asset(ev.end ? 'endless' : 'key')})"></i><img class="spin" src="${asset('wheel-' + S.wheel)}" alt=""><h2>${t('loading')}</h2><div class="bar"><i></i></div><p>${text}</p><small class="tapgo">${t('tapGo')}</small></div>`); const tune = prepare(song); setEngine(ENGINE[trial || S.car]); const me = {}; race = me;
   const tw = MODES[ev.mode].twins && twinCar(ev), track = buildTrack(T); if (!ev.end) ev.need = needFor(ev); /* a boss is worn down as a car, not as a number */ const aim = speedFor(ev.boss && !ev.end ? gateNeed(S.boss, S.leg, 0, mine(), S.form) : ev.need, ev.tier); const R = createRace({ track, mode: ev.mode, tier: ev.tier, seed: ev.seed || 1, assist: S.set.assist, boss: ev.boss, tries: ev.boss && !ev.end ? S.tries : 0, progress: S.boss, aim, player: { ...(tw ? { car: tw, up: twinUp(tw, ev.tier), wheel: 'stock', parts: [] } : trial ? { car: trial, up: tryUp(trial), wheel: S.wheel, parts: [] } : { car: S.car, up: S.cars[S.car], wheel: S.wheel, parts: lookOf(S.car).on }), weapon: S.weapon, gun: S.guns[S.weapon] || 0, items: use, name: tg.name || t('you') } });
   if (ev.boss) { const b = R.cars.find(c => c.boss); b.name = t('b.' + ev.boss.id); }
   for (const k of Object.keys(use)) if (use[k] && S.stock[k] && !S.out.includes(k[0])) { S.stock[k]--; S.out += k[0]; } save();
   const files = [...envFiles(T.env), ...commonFiles(), ...carFiles(R), 'wheel-' + S.wheel]; let n = 0, bad = 0; const slow = setTimeout(() => toast(t('slowLoad')), 9000);
-  await Promise.race([Promise.all(files.map(f => loadImg(f).then(ok => { n++; if (!ok) bad++; const b = $('.ld .bar i'); if (b) b.style.width = n / files.length * 100 + '%'; }))), new Promise(r => setTimeout(r, 25000))]); clearTimeout(slow);
-  if (race !== me) return; await paintReady(); if (race !== me) return; if (bad) toast(t('missingArt'), 'bad'); runRace(ev, R, T);
+  await Promise.race([Promise.all(files.map(f => loadImg(f).then(ok => { n++; if (!ok) bad++; const b = $('.ld .bar i'); if (b) b.style.width = n / files.length * 60 + '%'; }))), new Promise(r => setTimeout(r, 25000))]); clearTimeout(slow);
+  if (race !== me) return; await paintReady(); if (!beside()) await Promise.race([tune, new Promise(r => setTimeout(r, 5000))]); if (race !== me) return;
+  { const box = $('.ld'), left = Math.max(0, readTime(text) - (performance.now() - born)), b = $('.ld .bar i'); if (box && left > 150) { box.classList.add('ready'); if (b) { b.style.transition = `width ${left}ms linear`; b.style.width = '100%'; } await new Promise(r => { const end = () => { clearTimeout(i); r(); }, i = setTimeout(end, left); setTimeout(() => box.addEventListener('pointerdown', () => { unlock(); end(); }, { once: true }), 350); }); } }
+  if (race !== me) return;
+  if (bad) toast(t('missingArt'), 'bad'); runRace(ev, R, T);
 }
 // Extras stay on hold until the race ends, so a crash or a killed app refunds them.
 function runRace(ev, R, T) {
+  setMusic(ev.boss ? 'boss' : T.env);
   const e = show('race', `<div class="hud"><button class="hb pause" data-h="pause" aria-label="${t('paused')}">${IC.pause}</button>
     <div class="rb tl" data-k="ccw">${IC.ccw}<b>${t('turn')}</b></div><div class="rb bl" data-k="cw">${IC.cw}<b>${t('turn')}</b></div><div class="rb tr" data-k="brake">${IC.brake}<b>${t('brake')}</b></div><div class="rb br" data-k="shoot">${IC.gun}<b>${t('shoot')}</b></div>
     <div class="dash"><div class="line">${R.cars.map(c => `<i class="${c.me ? 'me' : c.boss ? 'bs' : ''}"></i>`).join('')}<b class="rank">8</b></div><div class="nums"><span>${t('ammo')} <b class="am">30</b></span>${R.convoy ? '<span class="loot"></span>' : ''}<span class="ms"></span><span>${t('life')} <b class="lf">100%</b></span></div></div><div class="hint"></div></div>`);

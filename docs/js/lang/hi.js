@@ -568,5 +568,6 @@ export default {
  "p12": "बारहवाँ",
  "f.neon": "नियॉन",
  "f.midnight": "आधी रात",
- "f.aurora": "ऑरोरा"
+ "f.aurora": "ऑरोरा",
+ "tapGo": "शुरू करने के लिए छुएँ"
 };
