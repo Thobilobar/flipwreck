@@ -531,7 +531,7 @@ export default {
  "turboS": "Kazanç takviyesi",
  "turboL": "Kalan yarış: {n}",
  "testD": "Dene",
- "testOn": "{what} sonraki yarışta senin!",
+ "testR": "Test sürüşü: cıvata verir, yıldız vermez.",
  "crate2": "Bir tane daha:",
  "saveRow": "{n} günümü koru",
  "rowOk": "Gün {n}! Serin sürüyor.",
@@ -557,7 +557,7 @@ export default {
  "of.double": "Bu kazancı iki kez al.",
  "of.more": "Bu yarış %{n} fazla öder.",
  "of.drive": "{what} sür",
- "of.driveD": "Sonraki yarışın, bedava. Farkı hisset!",
+ "of.driveD": "Ayrı bir yarış, ücretsiz. Farkı hisset!",
  "of.rank": "+{n} XP ve tamam.",
  "of.job": "Bu görevi şimdi bitir",
  "of.turboF": "Bugünkü ×2 yarışlar bitti. Para gelmeye devam etsin!",
@@ -569,5 +569,9 @@ export default {
  "f.neon": "Neon",
  "f.midnight": "Gece Yarısı",
  "f.aurora": "Aurora",
- "tapGo": "Başlamak için dokun"
+ "tapGo": "Başlamak için dokun",
+ "cutFree": "Oyun yolun ortasında kapandı. Tur başına bir kez bedeli yok.",
+ "cutHeart": "Oyun yolun ortasında kapandı. Bir kalbe mal oldu.",
+ "quitHot": "Şimdi çıkarsan {n} yarışlık serin biter.",
+ "noItem": "Bu yarışta yok"
 };

@@ -5,6 +5,7 @@ import { IC, sheet, on, esc, toast, burst, dragScroll } from './ui.js';
 import { sfx } from './audio.js';
 import { asset } from './render.js';
 import { ITEMS } from './data.js';
+import { now } from './clock.js';
 import * as K from './ranks.js';
 const B = n => `<span class="bolt">${IC.bolt}${num(n)}</span>`, C = n => `<span class="core">${IC.core}${num(n)}</span>`, pic = (n, c = '') => `<img class="pc ${c}" src="${asset('r-' + n)}" alt="">`;
 // the shield with the number of the rank: a colour for each grade, stripes that fill up inside a grade
@@ -13,9 +14,9 @@ const AIC = { wins: 'crown', flips: 'again', kills: 'skull', races: 'engine', bo
 const MEDAL = ['#4b4668', '#c58a5a', '#c9d3e6', '#ffc93c', '#5fe3ff', '#ff4f6d'];
 export const medal = (k, tier) => `<span class="mdl" style="--m:${MEDAL[tier]}">${IC[AIC[k]]}</span>`;
 export const titleNow = () => t(K.titleKey(S));
-export const league = name => K.leagueTable(S.league, Date.now(), name);
+export const league = name => K.leagueTable(S.league, now(), name);
 export const myPlace = () => league('').find(q => q.me).place;
-const left = () => { const m = Math.max(0, Math.round((Date.parse(S.league.id + 'T00:00:00') + K.WEEK_MS - Date.now()) / 6e4)); return t('endsIn', { t: m > 1440 ? `${Math.floor(m / 1440)}${t('uD')} ${Math.floor(m % 1440 / 60)}${t('uH')}` : `${Math.floor(m / 60)}${t('uH')} ${m % 60}${t('uM')}` }); };
+const left = () => { const m = Math.max(0, Math.round((Date.parse(S.league.id + 'T00:00:00') + K.WEEK_MS - now()) / 6e4)); return t('endsIn', { t: m > 1440 ? `${Math.floor(m / 1440)}${t('uD')} ${Math.floor(m % 1440 / 60)}${t('uH')}` : `${Math.floor(m / 60)}${t('uH')} ${m % 60}${t('uM')}` }); };
 // the strip in the top line of the home screen
 export const chip = name => { const a = K.rankAt(S.xp), n = K.awardsOpen(S), dot = n || S.won ? '<i class="dot"></i>' : ''; return `<button class="drv" data-a="driver" aria-label="${t('drvT')}">${badge(a.rank)}<span><b>${esc(name)}</b><small>${titleNow()}</small><i class="bar"><u style="width:${a.part * 100}%"></u></i></span>${dot}</button><button class="lgc l${S.league.div}" data-a="league" aria-label="${t('league')}">${IC.crown}<b>${t('p' + myPlace())}</b><small>${t('lg.' + S.league.div)}</small></button>`; };
 // the line on the results: what this race did for the rank

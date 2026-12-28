@@ -529,7 +529,7 @@ Kasisimula pa lang ni Pip. Balik ka mamaya.
 Dagdag-kita
 Natitirang karera: {n}
 Subukan
-Sa iyo ang {what} sa susunod na karera!
+Test drive: may bolts, pero walang star.
 Isa pa:
 Iligtas ang {n} araw ko
 Araw {n}! Tuloy ang sunod mo.
@@ -555,7 +555,7 @@ Eksaktong kulang para sa: {what}
 Iuwi ang kitang ito nang dalawang beses.
 May dagdag na {n}% ang karerang ito.
 Imaneho ang {what}
-Ang susunod mong karera, libre. Damhin ang kaibhan!
+Sarili nitong karera, libre. Damhin ang kaibahan!
 +{n} XP at naroon ka na.
 Tapusin ang gawaing ito ngayon
 Ubos na ang ×2 na karera ngayon. Tuloy ang kita!
@@ -568,3 +568,7 @@ Neon
 Hatinggabi
 Aurora
 Pindutin para magsimula
+Nagsara ang laro sa gitna ng daan. Isang beses kada takbo, walang bawas.
+Nagsara ang laro sa gitna ng daan. Isang puso ang nabawas.
+Matatapos ang streak mong {n} kung aalis ka ngayon.
+Wala sa karerang ito

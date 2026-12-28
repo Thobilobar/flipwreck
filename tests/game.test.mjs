@@ -155,3 +155,28 @@ test('race songs: every bar is complete, long notes sit well on their chord, and
 test('race songs: clean, stereo, not only rumble, and the end runs into the beginning', () => {
   for (const n of mu.RACE_SONGS) { const g = mu.render(n, 24000); let s; while (!(s = g.next()).done); const { l, r, rate } = s.value; let top = 0, e = 0, side = 0, low = 0, x = 0, bad = 0; const k = 1 - Math.exp(-6.2832 * 200 / rate); let y = 0; for (let i = 0; i < l.length; i++) { const m = (l[i] + r[i]) / 2; if (!(Math.abs(l[i]) < 1 && Math.abs(r[i]) < 1)) bad++; top = Math.max(top, Math.abs(l[i]), Math.abs(r[i])); e += m * m; side += ((l[i] - r[i]) / 2) ** 2; x += k * (m - x); y += k * (x - y); low += y * y; } assert.equal(bad, 0, n); assert.ok(top > .4, n); const rms = Math.sqrt(e / l.length); assert.ok(rms > .1 && rms < .2, `${n} ${rms}`); assert.ok(side / e > .02, n + ' is stereo'); assert.ok(low / e < .62, `${n}: ${low / e} below 200 Hz`); assert.ok(Math.abs(l[0] - l[l.length - 1]) < .25, n + ' loop'); assert.ok(l.length / rate > 55, n + ' is long enough'); }
 });
+
+// ---------- 2.3.2: tricks that must not work ----------
+import * as clockM from '../docs/js/clock.js';
+test('the day never comes twice: a clock put back, or forward and back, pays nothing', async () => {
+  const st = await import('../docs/js/store.js?clock'), D = 864e5, real = Date.now; let off = 0; Date.now = () => real() + off;
+  try {
+    st.load('clk'); const S = st.S; S.stats.races = 30; S.crate = true; S.streak = 6; S.league.pts = 400; S.tasks.forEach(q => { q.got = true; }); const day = S.day;
+    for (const d of [-1, -2, -9, -200]) { off = d * D; st.roll(); assert.ok(S.crate, 'crate stays taken at ' + d); assert.equal(S.won, null); assert.equal(S.streak, 6); }
+    off = 0; st.roll(); assert.ok(S.crate, 'and back to today: still taken'); assert.equal(S.day <= day, true);
+    let paid = 0; for (let i = 0; i < 5; i++) { off = 8 * D; st.roll(); if (S.won) { paid++; S.won = null; } S.crate = true; S.league.pts = 400; off = 0; st.roll(); assert.ok(S.crate); }
+    assert.ok(paid <= 1, 'the league paid ' + paid + ' times'); off = 9 * D; st.roll(); assert.equal(S.crate, false, 'a day never seen before is a new day');
+  } finally { Date.now = real; }
+});
+test('the clock of the host wins over the clock of the phone', () => { const d = Date.now(); clockM.setSkew(5 * 864e5); assert.ok(Math.abs(clockM.now() - d - 5 * 864e5) < 1000); clockM.setSkew(5e4); assert.ok(Math.abs(clockM.now() - Date.now()) < 1000, 'less than a minute and a half does not matter'); });
+test('a race that was cut off: the first time is free, the next one counts', async () => {
+  const st = await import('../docs/js/store.js?cut'); st.load('cut'); const cut = f => { f(st.S); st.save(); st.load('cut'); return st.S; }; if (!globalThis.localStorage) return;
+  let S = cut(s => { Object.assign(s.endless, { floor: 3, hearts: 3, on: true, cut: 0 }); }); assert.deepEqual([S.endless.hearts, S.endless.on, S.endless.cut, st.cutOff], [3, false, 1, 'free']);
+  S = cut(s => { s.endless.on = true; }); assert.deepEqual([S.endless.hearts, st.cutOff], [2, 'heart']); S = cut(() => { }); assert.deepEqual([S.endless.hearts, st.cutOff], [2, '']);
+  S = cut(s => { s.hot = 6; s.live = true; }); assert.equal(S.hot, 6); S = cut(s => { s.live = true; }); assert.equal(S.hot, 0);
+});
+test('two copies of a save meet: the crate and the gifts of today are not there twice', async () => {
+  const st = await import('../docs/js/store.js?meet'), mk = (o) => st.sanitize({ ...st.fresh(), ...o }), d = '2026-12-28', y = '2026-12-27';
+  let r = st.merge(mk({ day: d, crate: false, stats: { races: 50 } }), mk({ day: d, crate: true, free: { cores: 3 }, stats: { races: 40 } })); assert.equal(r.crate, true); assert.equal(r.free.cores, 3); assert.equal(r.stats.races, 50);
+  r = st.merge(mk({ day: y, crate: true, streak: 4 }), mk({ day: d, crate: true, streak: 5 })); assert.deepEqual([r.day, r.crate, r.streak], [d, true, 5]);
+});

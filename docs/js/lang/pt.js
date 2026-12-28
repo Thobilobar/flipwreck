@@ -531,7 +531,7 @@ export default {
  "turboS": "Bônus de ganhos",
  "turboL": "Corridas restantes: {n}",
  "testD": "Test drive",
- "testOn": "{what} é seu na próxima corrida!",
+ "testR": "Test drive: paga parafusos, mas sem estrelas.",
  "crate2": "Mais um:",
  "saveRow": "Salvar meus {n} dias",
  "rowOk": "Dia {n}! Sua sequência continua.",
@@ -557,7 +557,7 @@ export default {
  "of.double": "Leve este ganho duas vezes.",
  "of.more": "Esta corrida paga mais {n}%.",
  "of.drive": "Dirija: {what}",
- "of.driveD": "Sua próxima corrida, de graça. Sinta a diferença!",
+ "of.driveD": "Uma corrida só dele, de graça. Sinta a diferença!",
  "of.rank": "+{n} XP e você chega lá.",
  "of.job": "Termine esta tarefa agora",
  "of.turboF": "As corridas ×2 de hoje acabaram. Que o dinheiro continue!",
@@ -569,5 +569,9 @@ export default {
  "f.neon": "Neon",
  "f.midnight": "Meia-noite",
  "f.aurora": "Aurora",
- "tapGo": "Toque para começar"
+ "tapGo": "Toque para começar",
+ "cutFree": "O jogo fechou no meio de uma estrada. Uma vez por jornada, isso não custa nada.",
+ "cutHeart": "O jogo fechou no meio de uma estrada. Isso custou um coração.",
+ "quitHot": "Sua sequência de {n} acaba se você sair agora.",
+ "noItem": "Não nesta corrida"
 };

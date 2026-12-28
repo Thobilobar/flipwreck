@@ -531,7 +531,7 @@ export default {
  "turboS": "Paga extra",
  "turboL": "Carreras restantes: {n}",
  "testD": "Probar",
- "testOn": "¡{what} es tuyo en la próxima carrera!",
+ "testR": "Prueba: da tornillos, pero no estrellas.",
  "crate2": "Uno más:",
  "saveRow": "Salvar mis {n} días",
  "rowOk": "¡Día {n}! Tu racha sigue.",
@@ -557,7 +557,7 @@ export default {
  "of.double": "Llévate esta paga dos veces.",
  "of.more": "Esta carrera paga un {n}% más.",
  "of.drive": "Conduce: {what}",
- "of.driveD": "Tu próxima carrera, gratis. ¡Nota la diferencia!",
+ "of.driveD": "Una carrera aparte, gratis. ¡Siente la diferencia!",
  "of.rank": "+{n} XP y lo tienes.",
  "of.job": "Termina esta tarea ahora",
  "of.turboF": "Se acabaron las carreras ×2 de hoy. ¡Que siga el dinero!",
@@ -569,5 +569,9 @@ export default {
  "f.neon": "Neón",
  "f.midnight": "Medianoche",
  "f.aurora": "Aurora",
- "tapGo": "Toca para empezar"
+ "tapGo": "Toca para empezar",
+ "cutFree": "El juego se cerró en mitad de una carretera. Una vez por partida no cuesta nada.",
+ "cutHeart": "El juego se cerró en mitad de una carretera. Eso costó un corazón.",
+ "quitHot": "Tu racha de {n} se acaba si sales ahora.",
+ "noItem": "En esta carrera no"
 };

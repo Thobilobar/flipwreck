@@ -529,7 +529,7 @@ Pip daha yeni başladı. Biraz sonra gel.
 Kazanç takviyesi
 Kalan yarış: {n}
 Dene
-{what} sonraki yarışta senin!
+Test sürüşü: cıvata verir, yıldız vermez.
 Bir tane daha:
 {n} günümü koru
 Gün {n}! Serin sürüyor.
@@ -555,7 +555,7 @@ Tam eksik olan kadar: {what}
 Bu kazancı iki kez al.
 Bu yarış %{n} fazla öder.
 {what} sür
-Sonraki yarışın, bedava. Farkı hisset!
+Ayrı bir yarış, ücretsiz. Farkı hisset!
 +{n} XP ve tamam.
 Bu görevi şimdi bitir
 Bugünkü ×2 yarışlar bitti. Para gelmeye devam etsin!
@@ -568,3 +568,7 @@ Neon
 Gece Yarısı
 Aurora
 Başlamak için dokun
+Oyun yolun ortasında kapandı. Tur başına bir kez bedeli yok.
+Oyun yolun ortasında kapandı. Bir kalbe mal oldu.
+Şimdi çıkarsan {n} yarışlık serin biter.
+Bu yarışta yok

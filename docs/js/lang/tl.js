@@ -531,7 +531,7 @@ export default {
  "turboS": "Dagdag-kita",
  "turboL": "Natitirang karera: {n}",
  "testD": "Subukan",
- "testOn": "Sa iyo ang {what} sa susunod na karera!",
+ "testR": "Test drive: may bolts, pero walang star.",
  "crate2": "Isa pa:",
  "saveRow": "Iligtas ang {n} araw ko",
  "rowOk": "Araw {n}! Tuloy ang sunod mo.",
@@ -557,7 +557,7 @@ export default {
  "of.double": "Iuwi ang kitang ito nang dalawang beses.",
  "of.more": "May dagdag na {n}% ang karerang ito.",
  "of.drive": "Imaneho ang {what}",
- "of.driveD": "Ang susunod mong karera, libre. Damhin ang kaibhan!",
+ "of.driveD": "Sarili nitong karera, libre. Damhin ang kaibahan!",
  "of.rank": "+{n} XP at naroon ka na.",
  "of.job": "Tapusin ang gawaing ito ngayon",
  "of.turboF": "Ubos na ang ×2 na karera ngayon. Tuloy ang kita!",
@@ -569,5 +569,9 @@ export default {
  "f.neon": "Neon",
  "f.midnight": "Hatinggabi",
  "f.aurora": "Aurora",
- "tapGo": "Pindutin para magsimula"
+ "tapGo": "Pindutin para magsimula",
+ "cutFree": "Nagsara ang laro sa gitna ng daan. Isang beses kada takbo, walang bawas.",
+ "cutHeart": "Nagsara ang laro sa gitna ng daan. Isang puso ang nabawas.",
+ "quitHot": "Matatapos ang streak mong {n} kung aalis ka ngayon.",
+ "noItem": "Wala sa karerang ito"
 };

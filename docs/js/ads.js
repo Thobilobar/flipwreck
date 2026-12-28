@@ -1,26 +1,27 @@
 // The whole ad policy. An ad can only start from claim(), and claim() is only called by a tap on an offer. Nothing plays by itself.
 // Which network shows it: mediation.js. How each network is spoken to: networks.js.
 import { CONFIG } from './config.js';
-import { S, save, today } from './store.js';
+import { S, save } from './store.js';
+import { now } from './clock.js';
 import { rank, learn, dawn } from './mediation.js';
 import * as net from './networks.js';
 const A = CONFIG.ads, O = A.offers, Q = new URLSearchParams(location.search), local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname), fake = local && Q.has('fakeads'), broken = fake ? (Q.get('fail') || '').split(',') : [];
 let busy = false, muted = () => { };
-const day = () => { if (S.ad.day !== today()) Object.assign(S.ad, { day: today(), n: 0, grace: 0, net: dawn(S.ad.net) }); };
-const names = () => A.order.filter(n => fake || net.has(n)), order = () => rank(names(), S.ad.net, Date.now(), A.turn);
+const day = () => { if (S.ad.day !== S.day) Object.assign(S.ad, { day: S.day, n: 0, grace: 0, net: dawn(S.ad.net) }); };
+const names = () => A.order.filter(n => fake || net.has(n)), order = () => rank(names(), S.ad.net, now(), A.turn);
 // one ad from the best network that has one; the next network is asked only when nothing appeared
-async function play(place) { for (const n of order()) { const r = fake ? await pretend(n, place) : await net.play(n, place); day(); learn(S.ad.net, n, r.result, Date.now(), r.price, A.turn); save(); if (r.result === 'done' || r.result === 'skip') return r.result; } return 'none'; }
+async function play(place) { for (const n of order()) { const r = fake ? await pretend(n, place) : await net.play(n, place); day(); learn(S.ad.net, n, r.result, now(), r.price, A.turn); save(); if (r.result === 'done' || r.result === 'skip') return r.result; } return 'none'; }
 export const ads = {
   onMute: f => { muted = f; },
   busy: () => busy,
   live: () => fake || A.enabled && names().length > 0,
   // how many of this offer are left today, and how many seconds until the next one
-  offer(k) { day(); const live = ads.live(), used = S.free[k] || 0, left = live ? Math.max(0, Math.min((O.lim?.[k] ?? O.each) - used, O.total - S.ad.n)) : Math.max(0, (O.gift?.[k] ?? O.free) - used), gap = Date.now() - S.ad.last, wait = live && left && gap >= 0 ? Math.max(0, Math.ceil(O.wait[Math.min(S.ad.n, O.wait.length - 1)] * 60 - gap / 1000)) : 0; return { live, left, wait, can: left > 0 && !wait && !busy }; },
+  offer(k) { day(); const live = ads.live(), used = S.free[k] || 0, left = live ? Math.max(0, Math.min((O.lim?.[k] ?? O.each) - used, O.total - S.ad.n)) : Math.max(0, (O.gift?.[k] ?? O.free) - used), gap = now() - S.ad.last, wait = live && left && gap >= 0 ? Math.max(0, Math.ceil(O.wait[Math.min(S.ad.n, O.wait.length - 1)] * 60 - gap / 1000)) : 0; return { live, left, wait, can: left > 0 && !wait && !busy }; },
   // -> 'reward' (give it), 'grace' (no ad could be found: once a day the gift comes anyway), 'skipped', 'none'
   async claim(k) {
     const o = ads.offer(k), got = () => { S.free[k] = (S.free[k] || 0) + 1; save(); }; if (!o.can) return 'none'; if (!o.live) { got(); return 'reward'; }
     busy = true; muted(true); let r; try { r = navigator.onLine === false && !fake ? 'none' : await play(k); } finally { busy = false; muted(false); } day();
-    if (r === 'done' || r === 'none' && S.ad.grace < 1) { if (r !== 'done') S.ad.grace++; S.ad.n++; S.ad.last = Date.now(); got(); return r === 'done' ? 'reward' : 'grace'; } return r === 'skip' ? 'skipped' : 'none';
+    if (r === 'done' || r === 'none' && S.ad.grace < 1) { if (r !== 'done') S.ad.grace++; S.ad.n++; S.ad.last = now(); got(); return r === 'done' ? 'reward' : 'grace'; } return r === 'skip' ? 'skipped' : 'none';
   },
   report: () => { day(); return { views: A.order.map(n => `${n} ${S.ad.net[n]?.n || 0}`).join(', '), next: order()[0] || 'none', total: S.ad.n }; },
 };

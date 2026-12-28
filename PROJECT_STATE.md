@@ -1,6 +1,6 @@
 # Project state (public-safe)
 
-**Version** 2.3.1, 28 December 2026. Main address: https://flipwreck.thobilobar.workers.dev/ (Cloudflare) - spare: https://thobilobar.github.io/flipwreck/ - bot: https://t.me/FlipwreckGameBot
+**Version** 2.3.2, 28 December 2026. Main address: https://flipwreck.thobilobar.workers.dev/ (Cloudflare) - spare: https://thobilobar.github.io/flipwreck/ - bot: https://t.me/FlipwreckGameBot
 
 ## Decisions
 - Name Flipwreck: quick web search found no racing game with it. No trademark search was done.
@@ -11,6 +11,17 @@
 - Saves are plain JSON, validated field by field, with a backup copy and a Telegram cloud copy. Not encrypted: there is nothing of value to protect.
 - Languages: en, ru, pt, es, id, hi, tr, uk, tl (Filipino). Machine-written; need a native speaker's look. Car, track, driver and boss names stay in English.
 - Results show the 8 racers of that race, not a world ranking.
+
+## 2.3.2: the audit for tricks and leftovers
+The owner found two bugs (a borrowed car opened roads, race music in the menu) and asked for an audit of everything of that kind.
+- **Test drive** is a race of its own (`trialEv`, `ev.trial`): rivals match the tried car, it pays bolts only. No stars, roadblock, record, rank, league, jobs, form or x2 race. Quitting it leads back to the garage.
+- **Leaving a race**: `show()` is the only place that decides about the menu song; any screen that is not the race or its loading picture gets it, and leaving the loading picture calls the race off. `goTo()` brings every screen back to the one it was opened from; the results stay open behind shop, garage, driver and boss list.
+- **Endless Road** is measured by the strongest set that is owned (`newBase`), not by the car in front. A road that is cut off by closing the game: free once per run, then a heart (`S.endless.on / cut`, `store.cutOff`).
+- **Podium streak** ends when a race that has begun is left; the pause sheet says so. A closed game is forgiven every other time (`S.live / spared`).
+- **Clock** (`clock.js`): the time comes from the host (Date header of offline.json) and the difference to the phone is kept. Days, league, ad waits and Pip's box use `now()`. The day only moves forward; without a net no day comes twice (`S.far`).
+- **Boosters** are switched off, and not used up, where they do nothing (Same Wheels; missiles in Bare Knuckles).
+- While an ad is fetched the screen below is covered and Back does nothing. A window that lost its turn stays silent. Same colour costs nothing; stripe paint is offered only with a stripe. A song that could not be made is tried again. Erasing or restoring a save forgets everything of the old session.
+- Not closable without a server: turning the clock forward with the net off still brings the next day early, once.
 
 ## 2.3.1: new race songs, time to read
 - The owner disliked the race songs of 2.2 and likes the menu song. Measured: 75 to 85% of the old ones was rumble under 250 Hz, buzzing raw waves played fast runs, the tune came after 13 s and the loop was 27 s.

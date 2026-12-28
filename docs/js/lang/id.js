@@ -531,7 +531,7 @@ export default {
  "turboS": "Bonus bayaran",
  "turboL": "Sisa balapan: {n}",
  "testD": "Coba dulu",
- "testOn": "{what} milikmu di balapan berikutnya!",
+ "testR": "Uji coba: dapat baut, tapi tanpa bintang.",
  "crate2": "Satu lagi:",
  "saveRow": "Jaga {n} hariku",
  "rowOk": "Hari {n}! Deretmu berlanjut.",
@@ -557,7 +557,7 @@ export default {
  "of.double": "Bawa pulang bayaran ini dua kali.",
  "of.more": "Balapan ini bayar {n}% lebih.",
  "of.drive": "Kendarai {what}",
- "of.driveD": "Balapan berikutnya, gratis. Rasakan bedanya!",
+ "of.driveD": "Balapan tersendiri, gratis. Rasakan bedanya!",
  "of.rank": "+{n} XP dan kamu sampai.",
  "of.job": "Selesaikan tugas ini sekarang",
  "of.turboF": "Balapan ×2 hari ini habis. Biar uang terus mengalir!",
@@ -569,5 +569,9 @@ export default {
  "f.neon": "Neon",
  "f.midnight": "Tengah Malam",
  "f.aurora": "Aurora",
- "tapGo": "Ketuk untuk mulai"
+ "tapGo": "Ketuk untuk mulai",
+ "cutFree": "Game tertutup di tengah jalan. Sekali per perjalanan, tidak ada ruginya.",
+ "cutHeart": "Game tertutup di tengah jalan. Satu hati hilang.",
+ "quitHot": "Rentetan {n} berakhir kalau kamu keluar sekarang.",
+ "noItem": "Tidak di balapan ini"
 };
